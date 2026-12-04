@@ -42,3 +42,18 @@ Backdrop: Uiverse "breezy turkey" terrain (AatreyuShau, MIT) adapted in `src/com
 Cards: Uiverse "stupid mole" glow card (dylanharriscameron, MIT) adapted in `globals.css` on the shared `.card` class, so every Card/StatTile/agent tile gets it without markup changes. Source's 200x250 card and 150px red blob became percentage geometry (70% blob, 5px frame, 10px inner panel, 14px outer radius, 5s four-corner path). Glow colour `--ss-card-glow` defaults to forest `#3d5f3f`; white panel rgba(255,255,255,.95) + blur(24px) + 2px white outline. `prefers-reduced-motion` stops the animation. Content sits above the panel via `.card > * { z-index: 2 }`; outer padding 5px (Tailwind p-4 overrides on tiles).
 
 Credits are kept as comments at both code sites per the Uiverse licence requirement. Browser-verified: command, agents grid, agent playbook, messages, parcel detail. Gates: tsc clean, 69 tests, build + smoke to confirm.
+
+## Handoff — 2026-12-04 17:15 (next agent)
+
+**State.** The universal UI work is committed locally as fd687e1 on branch `feat/pwa-voice`. Gates passed after the change: tsc clean, vitest 69/69 across 13 files, production build with `npx next build --webpack` (one OneDrive EPERM retry), smoke 12/12. The dev server runs at http://localhost:3010 as the unsandboxed service `job_UsALaS04`.
+
+**In progress.** A visual design review with Playwright Firefox. Install it unsandboxed (`npx @playwright/mcp install-browser firefox` with escalation); the sandboxed run writes to a redirected AppData path the MCP server cannot see. Emulate `reducedMotion: reduce` before screenshots, otherwise the 5s card blob animation makes each screenshot time out at 5s. Screenshots at 1280 and 375 are checked for the command center, messages, pipeline and agents pages. For the parcel page, confirm the `[parcelKey]` format in `src/app/parcels/[parcelKey]/page.tsx` first; the APN URL returned the default layout title.
+
+**Issues found, fix these next.**
+1. Mobile header at 375px: the brand "Shadow Solutions" wraps to two lines and the "Sample records contact-blocked" pill wraps to two lines, so the sticky header grows. Fix in `src/app/layout.tsx` with a shorter pill label below `sm`, `whitespace-nowrap` on the brand, and `shrink-0` on the pill.
+2. Messages thread list: titles truncate near 14 characters at 1280 because the full timestamp takes half the row. Shorten the timestamp format in `src/app/messages/page.tsx` (for example "Dec 4, 4:22 PM") or widen the list column, and keep the full title in a `title` attribute.
+3. Stat tiles at 375px wrap labels unevenly ("Presentable packets" takes two lines, "Parcels on file" one). Try `grid-cols-1` below 420px or tighter label tracking.
+
+**Notes.** The "N" badge and "1 Issue" chip in screenshots come from the Next dev overlay, not the app. The dev hydration warning comes from tool-injected attributes; production smoke passes. `_ref/` holds the user's UI/UX resource repo, is gitignored, and is a curated link list (fonts, colors, icons, design systems). The user invoked muapi-ui-design, stop-slop and web-design-reviewer: apply them as token/atomic consistency, copy cleanup (no em dashes, active voice) and this review workflow. No mockup image was generated.
+
+**Remaining.** Fix the three issues, re-shoot 375 and 1280, then review agents, parcel detail, underwriting, approvals, intake, audit, markets and sources. Re-run all gates (clean `.next` before the build; retry on EPERM). Commit and push.
