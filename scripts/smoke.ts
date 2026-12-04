@@ -10,6 +10,7 @@ import { auditSummary, listActivity } from "../src/features/audit/audit.service"
 import { CSV_TEMPLATES } from "../src/features/intake/templates";
 import { PA_SOURCES } from "../src/features/sources/pa-sources";
 import { MARKET_DEFINITIONS } from "../src/features/markets/markets";
+import { getReplySuggestions, getThread, listThreads } from "../src/features/messages/messages.service";
 
 const checks: { name: string; run: () => Promise<string> }[] = [
   {
@@ -85,6 +86,20 @@ const checks: { name: string; run: () => Promise<string> }[] = [
   {
     name: "markets",
     run: async () => `${MARKET_DEFINITIONS.length} counties, ${MARKET_DEFINITIONS.reduce((sum, m) => sum + m.municipalities.length, 0)} municipalities`,
+  },
+  {
+    name: "messages",
+    run: async () => {
+      const threads = await listThreads();
+      if (threads.length < 22) throw new Error(`Expected one thread per agent, found ${threads.length}. Run npm run db:seed.`);
+      const first = threads.find((thread) => thread.agentSlug);
+      if (!first) throw new Error("No agent thread found.");
+      const detail = await getThread(first.id);
+      if (!detail?.messages.length) throw new Error("Agent thread has no seeded welcome message.");
+      const suggestions = await getReplySuggestions(first.id);
+      if (suggestions.length < 2) throw new Error("Scripted reply suggestions missing.");
+      return `${threads.length} threads, ${detail.messages.length} messages in ${first.title}, ${suggestions.length} scripted replies`;
+    },
   },
 ];
 

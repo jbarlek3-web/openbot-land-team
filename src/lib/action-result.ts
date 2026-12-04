@@ -1,4 +1,5 @@
 import { redirect, unstable_rethrow } from "next/navigation";
+import { readString } from "@/lib/utils";
 
 const MAX_MESSAGE = 400;
 
@@ -15,6 +16,13 @@ export function backWithError(path: string, error: unknown): never {
 
 export function backWithOk(path: string, message: string): never {
   redirect(`${path}${path.includes("?") ? "&" : "?"}ok=${encodeURIComponent(message.slice(0, MAX_MESSAGE))}`);
+}
+
+/** Allows only same-origin absolute paths, so a crafted form cannot redirect off-site. */
+export function safeRedirectPath(value: FormDataEntryValue | null, fallback: string): string {
+  const raw = readString(value);
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return fallback;
+  return raw;
 }
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;

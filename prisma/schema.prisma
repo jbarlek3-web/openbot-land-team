@@ -556,6 +556,41 @@ model Agent {
   skillsJson        String
   queueStagesJson   String
   isManager         Boolean @default(false)
+  threads           Thread[]
+}
+
+// Message center. No audio is stored: a voice note is a Message with kind
+// "voice_note" plus its transcript. Scripted playbook replies are flagged so
+// they are never mistaken for live model output.
+model Thread {
+  id             String    @id @default(cuid())
+  kind           String    @default("agent") // agent | lead | deal | system
+  title          String
+  agentSlug      String?
+  agent          Agent?    @relation(fields: [agentSlug], references: [slug])
+  leadId         String?
+  underwritingId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  messages       Message[]
+
+  @@index([updatedAt])
+  @@index([agentSlug])
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  threadId    String
+  thread      Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorType  String   // user | agent | system
+  authorName  String
+  kind        String   @default("text") // text | voice_note
+  body        String
+  transcript  String?
+  scripted    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([threadId, createdAt])
 }
 
 model ImportBatch {

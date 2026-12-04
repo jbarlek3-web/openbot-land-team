@@ -3,6 +3,7 @@ import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { AGENTS } from "../src/features/agents/agent.catalog";
 import { MARKET_DEFINITIONS, TRACK_PROFILES } from "../src/features/markets/markets";
+import { welcomeMessage } from "../src/features/messages/replies";
 
 const db = new PrismaClient();
 
@@ -98,6 +99,26 @@ async function main() {
         isManager: agent.isManager ?? false,
       },
     });
+  }
+
+  // One standing message thread per agent, seeded with a scripted welcome.
+  for (const agent of AGENTS) {
+    const thread =
+      (await db.thread.findFirst({ where: { agentSlug: agent.slug, kind: "agent" }, select: { id: true } })) ??
+      (await db.thread.create({ data: { kind: "agent", title: agent.name, agentSlug: agent.slug }, select: { id: true } }));
+    const hasMessages = await db.message.count({ where: { threadId: thread.id } });
+    if (hasMessages === 0) {
+      await db.message.create({
+        data: {
+          threadId: thread.id,
+          authorType: "agent",
+          authorName: agent.name,
+          kind: "text",
+          body: welcomeMessage(agent),
+          scripted: true,
+        },
+      });
+    }
   }
 
   await db.appSetting.upsert({

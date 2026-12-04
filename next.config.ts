@@ -41,6 +41,9 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     serverActions: { bodySizeLimit: "8mb" },
+    // OneDrive's sync filter intermittently returns EPERM when several workers
+    // mkdir under .next at once; one worker keeps production builds reliable.
+    cpus: 1,
   },
   async headers() {
     return [
