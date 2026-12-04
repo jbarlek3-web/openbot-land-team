@@ -10,3 +10,6 @@ prisma/test-*.db
 tsconfig.tsbuildinfo
 next-env.d.ts
 coverage/
+.env
+.env.*
+!.env.example

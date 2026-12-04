@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 import { Sidebar, MobileNav } from "@/components/shell/Sidebar";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 
 const appUrl = process.env.APP_URL ?? "https://land-forge.com";
 
@@ -20,17 +21,23 @@ export const metadata: Metadata = {
   description:
     "Internal operating system for Shadow Solutions, an independent Central Pennsylvania land sourcing company. 22 agents, a parcel-level pipeline, evidence labels and human approval gates.",
   applicationName: "Shadow Solutions Land Sourcing OS",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Shadow OS", statusBarStyle: "black-translucent" },
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
   themeColor: "#f4f1e8",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <ServiceWorkerRegister />
         <div className="lg:grid lg:min-h-screen lg:grid-cols-[236px_1fr]">
           <Sidebar />
           <div className="flex min-h-screen flex-col">
