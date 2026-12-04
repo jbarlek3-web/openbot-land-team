@@ -1,0 +1,61 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/fraunces";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "./globals.css";
+import { Sidebar, MobileNav } from "@/components/shell/Sidebar";
+
+const appUrl = process.env.APP_URL ?? "https://land-forge.com";
+
+// Every screen reads the live parcel database; never bake a build-time snapshot.
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(appUrl),
+  title: {
+    default: "Shadow Solutions — Land Sourcing OS",
+    template: "%s · Shadow Solutions",
+  },
+  description:
+    "Internal operating system for Shadow Solutions, an independent Central Pennsylvania land sourcing company. 22 agents, a parcel-level pipeline, evidence labels and human approval gates.",
+  applicationName: "Shadow Solutions Land Sourcing OS",
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f4f1e8",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <div className="lg:grid lg:min-h-screen lg:grid-cols-[236px_1fr]">
+          <Sidebar />
+          <div className="flex min-h-screen flex-col">
+            <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
+              <div className="flex items-center justify-between gap-4 px-5 py-3 lg:px-10">
+                <div className="flex items-baseline gap-3">
+                  <span className="eyebrow hidden sm:inline">Central Pennsylvania</span>
+                  <span className="hidden text-xs text-ink-faint sm:inline">Working assumption — not a confirmed Mission Land footprint</span>
+                  <span className="font-display text-lg text-ink lg:hidden">Shadow Solutions</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full border border-ochre-300 bg-ochre-50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-ochre-700">
+                    Sample records contact-blocked
+                  </span>
+                </div>
+              </div>
+              <MobileNav />
+            </header>
+            <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 py-8 lg:px-10 lg:py-10">{children}</main>
+            <footer className="border-t border-line px-5 py-5 text-xs text-ink-faint lg:px-10">
+              Shadow Solutions is an independent land sourcing company and is never presented as Mission Land Company. Every external action requires J. Barlek&apos;s approval of the exact action.
+            </footer>
+          </div>
+        </div>
+      </body>
+    </html>
+  );
+}

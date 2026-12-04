@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-paper: #f4f1e8;
+  --color-parchment: #ece6d6;
+  --color-line: #d8d0bd;
+  --color-line-strong: #bfb49a;
+  --color-ink: #1c241d;
+  --color-ink-soft: #4c564a;
+  --color-ink-faint: #7a8172;
+
+  --color-forest-50: #eef3ee;
+  --color-forest-100: #dce7dc;
+  --color-forest-200: #bacfba;
+  --color-forest-300: #93b193;
+  --color-forest-400: #6b916c;
+  --color-forest-500: #4f754f;
+  --color-forest-600: #3d5f3f;
+  --color-forest-700: #314d33;
+  --color-forest-800: #263d29;
+  --color-forest-900: #1d3020;
+  --color-forest-950: #0f1d12;
+
+  --color-ochre-50: #f8f2e4;
+  --color-ochre-100: #efe2c4;
+  --color-ochre-200: #e2c995;
+  --color-ochre-300: #d3ac63;
+  --color-ochre-400: #c2913f;
+  --color-ochre-500: #a8742f;
+  --color-ochre-600: #8f6126;
+  --color-ochre-700: #734d20;
+  --color-ochre-800: #5b3d1c;
+  --color-ochre-900: #452f18;
+
+  --color-clay: #b4552d;
+  --color-rust: #8f3b24;
+
+  --shadow-card: 0 1px 0 rgba(28, 36, 29, 0.04), 0 6px 20px -12px rgba(28, 36, 29, 0.25);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-paper text-ink antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 100% -10%, rgba(168, 116, 47, 0.06), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(38, 61, 41, 0.05), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: #e2c995;
+    color: #1c241d;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-faint;
+  }
+
+  .card {
+    @apply rounded-lg border border-line bg-white/70 shadow-card backdrop-blur-[2px];
+  }
+
+  .rule {
+    @apply border-line;
+  }
+
+  .prose-playbook {
+    @apply text-[15px] leading-7 text-ink-soft;
+  }
+  .prose-playbook h1 {
+    @apply mb-3 mt-8 font-display text-2xl text-ink first:mt-0;
+  }
+  .prose-playbook h2 {
+    @apply mb-2 mt-7 font-display text-xl text-ink;
+  }
+  .prose-playbook h3 {
+    @apply mb-2 mt-5 font-display text-lg text-ink;
+  }
+  .prose-playbook p {
+    @apply my-3;
+  }
+  .prose-playbook ul {
+    @apply my-3 list-disc space-y-1.5 pl-5;
+  }
+  .prose-playbook ol {
+    @apply my-3 list-decimal space-y-1.5 pl-5;
+  }
+  .prose-playbook strong {
+    @apply font-semibold text-ink;
+  }
+  .prose-playbook table {
+    @apply my-4 w-full border-collapse text-sm;
+  }
+  .prose-playbook th {
+    @apply border-b border-line-strong px-3 py-2 text-left font-mono text-[11px] uppercase tracking-wider text-ink-faint;
+  }
+  .prose-playbook td {
+    @apply border-b border-line px-3 py-2 align-top;
+  }
+  .prose-playbook code {
+    @apply rounded bg-parchment px-1.5 py-0.5 font-mono text-[13px] text-ink;
+  }
+  .prose-playbook blockquote {
+    @apply my-4 border-l-2 border-ochre-300 pl-4 italic text-ink-soft;
+  }
+}

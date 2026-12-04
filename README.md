@@ -1,0 +1,108 @@
+# Shadow Solutions — Land Sourcing OS
+
+Internal operating system for Shadow Solutions, J. Barlek's independent Central Pennsylvania land sourcing company. It turns the company manual into software: 22 agents with playbooks, a parcel-level pipeline, a residual land model with evidence labels, and human approval gates that refuse any external action without J. Barlek's decision on the exact scope.
+
+The system never presents Shadow Solutions as Mission Land Company, never fabricates deals, contacts, revenue or commitments, and keeps every unverified fact labelled `unverified`.
+
+## Repository map
+
+| Path | What it is |
+| --- | --- |
+| `shadow-solutions-os/` (this folder) | The runnable operating system: Next.js 16 app, Prisma data model, services, tests. |
+| `../openbot-src/` | Clone of CopilotKit/OpenBot v1.2.11 (MIT). Platform base for bot/skill formats. Its server needs Docker, Bun and CopilotKit Intelligence, so it is not the runtime here. |
+| `../brief/shadow-solutions-land-sourcing-company/` | The source brief: 14 documents, 22 agent playbooks, 16 skills, 12 CSV templates and the PA open-data checklist. |
+| `openbot-pack/` | Generated drop-in OpenBot bots (22 YAML) and skills (16 `SKILL.md`), from `npm run openbot:export`. |
+
+## Quick start
+
+```powershell
+npm install
+npx prisma generate
+npm run db:push      # creates prisma/dev.db
+npm run db:seed      # 3 markets, 11 municipalities, 3 tracks, 22 agents
+npm run sample       # fictional end-to-end record, no contact
+npm run dev          # http://localhost:3010
+```
+
+Node 24 and npm are required. No Docker, Bun or WSL is needed for this app. The npm scripts pass `--webpack` because Turbopack cannot create junction points on Windows accounts without symlink privilege; remove the flag on machines where that works.
+
+## Scripts
+
+| Script | Effect |
+| --- | --- |
+| `npm run dev` / `build` / `start` | Next.js on port 3010 (webpack). |
+| `npm run typecheck` | `tsc --noEmit`, strict with `noUncheckedIndexedAccess`. |
+| `npm test` | Vitest: domain units plus the SQLite integration workflow. |
+| `npm run db:push` / `db:seed` / `db:reset` | Prisma schema sync and seed; reset wipes and reseeds. |
+| `npm run sample` | Runs the sample record through intake → screen → score → underwrite → approval → offer → handoff. |
+| `npm run openbot:export` | Regenerates `openbot-pack/` from the agent catalog and playbooks. |
+
+## Architecture
+
+```
+src/
+  app/                    routes only: layout, command, pipeline, parcels, underwriting, approvals, agents, markets, sources, intake, audit
+  components/             shell and UI primitives (server components; one client nav link)
+  features/<module>/      types and pure domain logic, zod boundaries, services, server actions, feature components
+  server/                 db singleton, audit writer, sequence generator, DomainError, sample workflow
+  types/domain.ts         every enum, label and tone used across layers
+  lib/                    formatting, form parsing, action-result helpers
+prisma/schema.prisma      27 models; SQLite now, Postgres-ready (no SQLite-only features)
+content/                  the 22 playbooks and 16 skills copied from the brief
+```
+
+Boundaries: pages read through services, never Prisma directly (except small read-only lookups for selects). Mutations go through `features/*/*.actions.ts` server actions, which parse form input, call a service, revalidate and redirect with a readable result. Business rules live in pure domain modules (`underwriting.ts`, `qualification.ts`, `screening.ts`, `gates.ts`, `parcel-key.ts`) and are unit tested without a database.
+
+## Operating rules encoded in software
+
+**Stages.** Leads start at `found` and move only through the transition map in `parcels.service.ts`. `presented` and `offer_approved` require an approved price gate; `outreach_approved` requires an approved outreach gate. Every move is audited.
+
+**Evidence.** Every parcel, owner, underwriting input and source record carries one of nine evidence labels. `verified` requires a named source and a source date. Verified data is never inferred from a mailing list.
+
+**Gates.** `approvals.service.assertGate` recomputes a SHA-256 hash of the exact scope (price, terms, speaker, expiry, blockers; or campaign, channel, copy version, sender, parcel). An approval matches only that hash, is unexpired and is approved or approved with conditions. Any changed value is refused and logged. The ten gates are defined in `types/domain.ts`.
+
+**Sample records.** A parcel with `recordClass: "sample"` is badged in the UI, excluded from outreach even with an approval, and its contact attempt is refused in the service layer.
+
+**Human authority.** J. Barlek decides every approval in `/approvals`. Agents never hire, spend, sign, publish, upload or contact on their own.
+
+## The sample workflow
+
+`npm run sample` (also a button on the command center) builds a fictional 42-acre Dauphin County tract and proves the chain without contacting anyone:
+
+1. Intake creates `PA-DAUPHIN-SAMPLE-0001`, an owner, a lead `L-0001` and a screen task.
+2. Screening records all eight fatal flaws clear and all four luxury track-fit criteria clear.
+3. The 100-point scorecard scores 85/100 (exit verification and public utility evidence missing) and presents for underwriting.
+4. The residual model runs 24 custom estate lots at $1.25M, 19% finished-lot ratio, $2.6M hard, $600K soft, 7% selling, 10% contingency, 20% profit. Result: $5.7M finished-lot value, $641K residual. It stays **not presentable** because inputs are unverified.
+5. J. Barlek approves the $500K price with conditions, acknowledging blockers.
+6. An internal offer is recorded as `approved_not_communicated`; a handoff task goes to the Feasibility Manager.
+
+`src/server/workflow.integration.test.ts` repeats this against a temporary SQLite file and additionally proves: outreach is refused before approval, refused for changed copy after approval, and permitted for the exact approved action on a live record.
+
+## Verification performed
+
+- `npx tsc --noEmit`: clean.
+- `npx vitest run`: 40 tests passing (7 files), including the SQLite integration workflow.
+- `npx next build --webpack`: all 15 routes compile and render dynamically (`ƒ`), so no page bakes a build-time database snapshot.
+- `npm run sample`: completes with `UW-0001`, `APR-0001`, `OFR-0001`, `T-0006`.
+- `npm run smoke`: 11 page-data checks pass (command center, pipeline, parcel detail, underwriting list/detail, approvals with resolved subject links, 22 agents with playbooks, 12 intake templates, 4 PA sources, audit trail, 3 counties / 11 municipalities).
+
+The dev server cannot be probed over HTTP from this machine's sandbox (loopback connections are blocked), so `scripts/smoke.ts` exercises the same service reads each page performs. Open `http://localhost:3010` after `npm run dev` for the rendered check.
+
+## OpenBot pack
+
+`npm run openbot:export` writes `openbot-pack/catalog/*.yaml` in OpenBot's bot format (id, name, title, role_description, avatar_seed, type, system_prompt, skills) and copies the shipped `SKILL.md` files. The README in that folder lists every bot and notes the skill names the brief references that are not shipped as `SKILL.md` files.
+
+## Deploying to land-forge.com
+
+Not deployed by this build. The intended path:
+
+1. Switch `prisma/schema.prisma` to `provider = "postgresql"` and point `DATABASE_URL` at a managed Postgres instance.
+2. Run `npx prisma migrate deploy` (or `db push` for the first cut) and `npm run db:seed`.
+3. Deploy to Vercel with `APP_URL=https://land-forge.com` and the Postgres URL; add the domain in Vercel.
+4. Add authentication and per-user audit identity before any second person gets access. Today the app is single-operator and assumes J. Barlek.
+
+Deployment itself is an external action and needs J. Barlek's approval of the exact hosting and domain action.
+
+## Non-goals for v1
+
+No LLM chat inside the app (the OpenBot pack covers conversational agents), no automated scraping, no email/phone sending, no e-signature, no billing. Approval is a recorded decision in this system; actual sending, signing and spending stay human actions performed outside it.

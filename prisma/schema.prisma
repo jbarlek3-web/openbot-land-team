@@ -1,0 +1,590 @@
+// Shadow Solutions OS — system of record.
+// SQLite has no native enums or scalar lists; enumerated values are String columns
+// validated by Zod unions in src/features/*/*.schema.ts. Lists are JSON text.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Market {
+  id              String         @id @default(cuid())
+  state           String         @default("PA")
+  county          String
+  status          String         @default("research") // research | approved | paused
+  approvedAt      DateTime?
+  approvedBy      String?
+  notes           String?
+  createdAt       DateTime       @default(now())
+  municipalities  Municipality[]
+  parcels         Parcel[]
+  leads           Lead[]
+
+  @@unique([state, county])
+}
+
+model Municipality {
+  id        String   @id @default(cuid())
+  marketId  String
+  market    Market   @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  name      String
+  corridor  String?
+  notes     String?
+
+  @@unique([marketId, name])
+}
+
+model TrackProfile {
+  id               String  @id @default(cuid())
+  track            String  @unique
+  label            String
+  tractMin         Float
+  tractMax         Float
+  tractNotes       String
+  zoningPreference String
+  infrastructure   String
+  yieldMin         Int
+  yieldMax         Int
+  lotSize          String
+  endHomePrice     String
+  locationDriver   String
+  dispositionRoutes String
+  evidenceLabel    String  @default("working_assumption")
+}
+
+model Parcel {
+  id                    String         @id @default(cuid())
+  parcelKey             String         @unique
+  state                 String
+  county                String
+  parcelId              String
+  municipality          String?
+  address               String?
+  marketId              String?
+  market                Market?        @relation(fields: [marketId], references: [id])
+  zoningIndication      String?
+  zoningSource          String?
+  zoningDate            DateTime?
+  recordedAcres         Float?
+  gisAcres              Float?
+  surveyedAcres         Float?
+  constrainedAcres      Float?
+  netDevelopableLow     Float?
+  netDevelopableHigh    Float?
+  accessStatus          String?
+  frontageStatus        String?
+  utilityPath           String?
+  environmentalFlags    String?
+  geotechnicalFlags     String?
+  preliminaryYieldLow   Int?
+  preliminaryYieldHigh  Int?
+  entitledYield         Int?
+  recordedLots          Int?
+  deliveredLots         Int?
+  evidenceLabel         String         @default("unverified")
+  sourceRegisterId      String?
+  recordClass           String         @default("live") // live | sample
+  notes                 String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  owners                Owner[]
+  contacts              Contact[]
+  leads                 Lead[]
+  screenings            Screening[]
+  qualifications        Qualification[]
+  underwritings         Underwriting[]
+  outreach              Outreach[]
+  offers                Offer[]
+  contracts             Contract[]
+  closings              Closing[]
+  documents             Document[]
+  evidence              Evidence[]
+  sourceRecords         SourceRecord[]
+
+  @@index([county, municipality])
+  @@index([recordClass])
+}
+
+model Owner {
+  id                       String    @id @default(cuid())
+  ownerId                  String    @unique
+  legalName                String
+  ownerType                String    @default("unknown") // individual | entity | estate | trust | partial_interest | unknown
+  parcelId                 String?
+  parcel                   Parcel?   @relation(fields: [parcelId], references: [id])
+  mailingAddress           String?
+  authorityStatus          String    @default("unverified") // unverified | verified_owner | verified_authorized | estate_review | entity_review | unknown
+  authorityEvidence        String?
+  entityOrEstateIndicator  String?
+  taxIndicator             String?
+  lienIndicator            String?
+  contactRoute             String?
+  contactPermissionStatus  String    @default("unknown")
+  suppressionStatus        String    @default("none") // none | suppressed
+  verificationDate         DateTime?
+  sourceName               String?
+  notes                    String?
+  contacts                 Contact[]
+  leads                    Lead[]
+  outreach                 Outreach[]
+}
+
+model Contact {
+  id                    String   @id @default(cuid())
+  contactId             String   @unique
+  name                  String
+  organization          String?
+  role                  String?
+  phone                 String?
+  email                 String?
+  ownerId               String?
+  owner                 Owner?   @relation(fields: [ownerId], references: [id])
+  parcelId              String?
+  parcel                Parcel?  @relation(fields: [parcelId], references: [id])
+  permissionStatus      String   @default("unknown")
+  permissionEvidence    String?
+  preferredChannel      String?
+  notes                 String?
+  outreach              Outreach[]
+}
+
+model Broker {
+  id                      String    @id @default(cuid())
+  brokerId                String    @unique
+  name                    String
+  firmName                String?
+  licenseStatus           String    @default("unknown")
+  markets                 String?
+  tracks                  String?
+  submissionRoute         String?
+  contactPermissionStatus String    @default("unknown")
+  verificationDate        DateTime?
+  sourceName              String?
+  notes                   String?
+  leads                   Lead[]
+}
+
+model Lead {
+  id                      String       @id @default(cuid())
+  leadId                  String       @unique
+  parcelId                String
+  parcel                  Parcel       @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  marketId                String?
+  market                  Market?      @relation(fields: [marketId], references: [id])
+  track                   String
+  sourceName              String
+  sourceDate              DateTime
+  campaignId              String?
+  stage                   String       @default("found")
+  screenResult            String?      // pursue | hold | pass
+  qualificationScore      Int?
+  ownerId                 String?
+  owner                   Owner?       @relation(fields: [ownerId], references: [id])
+  brokerId                String?
+  broker                  Broker?      @relation(fields: [brokerId], references: [id])
+  contactPermissionStatus String       @default("unknown")
+  nextStep                String?
+  nextStepOwner           String?
+  nextStepDate            DateTime?
+  evidenceLabel           String       @default("unverified")
+  recordClass             String       @default("live")
+  notes                   String?
+  createdAt               DateTime     @default(now())
+  updatedAt               DateTime     @updatedAt
+  opportunities           Opportunity[]
+  screenings              Screening[]
+  qualifications          Qualification[]
+  outreach                Outreach[]
+
+  @@index([stage])
+  @@index([track])
+}
+
+model Opportunity {
+  id               String   @id @default(cuid())
+  opportunityId    String   @unique
+  leadId           String
+  lead             Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  track            String
+  accountableAgent String
+  decisionStatus   String   @default("pending") // pending | approved | passed
+  createdAt        DateTime @default(now())
+  underwritings    Underwriting[]
+  offers           Offer[]
+  contracts        Contract[]
+}
+
+model Screening {
+  id             String   @id @default(cuid())
+  parcelId       String
+  parcel         Parcel   @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  leadId         String?
+  lead           Lead?    @relation(fields: [leadId], references: [id])
+  trackFit       String   // fit | partial | unfit
+  fatalFlaw      String   // none | hold | pass
+  checklistJson  String
+  recommendation String   // pursue | hold | pass
+  screenedBy     String
+  screenedAt     DateTime @default(now())
+  evidenceLabel  String   @default("unverified")
+}
+
+model Qualification {
+  id             String   @id @default(cuid())
+  parcelId       String
+  parcel         Parcel   @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  leadId         String?
+  lead           Lead?    @relation(fields: [leadId], references: [id])
+  total          Int
+  band           String   // present_for_underwriting | hold_for_evidence | pass
+  itemsJson      String
+  missingJson    String
+  fatalOverride  Boolean  @default(false)
+  scoredBy       String
+  scoredAt       DateTime @default(now())
+}
+
+model Underwriting {
+  id             String        @id @default(cuid())
+  uwId           String        @unique
+  parcelId       String
+  parcel         Parcel        @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  opportunityId  String?
+  opportunity    Opportunity?  @relation(fields: [opportunityId], references: [id])
+  track          String
+  modelName      String
+  modelVersion   String
+  inputsJson     String
+  outputsJson    String
+  recommendation String        // pursue | hold | pass
+  presentable    Boolean       @default(false)
+  reviewer       String?
+  reviewDate     DateTime?
+  approvalId     String?
+  recordClass    String        @default("live")
+  createdAt      DateTime      @default(now())
+  offers         Offer[]
+}
+
+model Approval {
+  id          String    @id @default(cuid())
+  approvalId  String    @unique
+  gate        String
+  subjectType String
+  subjectId   String
+  title       String
+  scopeJson   String
+  scopeHash   String
+  status      String    @default("pending") // draft | pending | approved | approved_with_conditions | rejected | expired | superseded
+  requestedBy String
+  approver    String    @default("J. Barlek")
+  decidedAt   DateTime?
+  expiresAt   DateTime?
+  conditions  String?
+  recordClass String    @default("live")
+  createdAt   DateTime  @default(now())
+
+  @@index([gate, subjectId])
+  @@index([status])
+}
+
+model Outreach {
+  id                  String    @id @default(cuid())
+  outreachId          String    @unique
+  campaignId          String
+  leadId              String?
+  lead                Lead?     @relation(fields: [leadId], references: [id])
+  parcelId            String
+  parcel              Parcel    @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  contactId           String?
+  contact             Contact?  @relation(fields: [contactId], references: [id])
+  ownerId             String?
+  owner               Owner?    @relation(fields: [ownerId], references: [id])
+  channel             String
+  copyVersion         String
+  senderIdentity      String
+  approvalId          String?
+  suppressionCheckedAt DateTime?
+  sentAt              DateTime?
+  deliveryStatus      String    @default("not_sent")
+  responseStatus      String    @default("none")
+  optOutStatus        String    @default("none")
+  nextStep            String?
+  nextStepOwner       String?
+  nextStepDate        DateTime?
+  notes               String?
+  recordClass         String    @default("live")
+}
+
+model Offer {
+  id                 String        @id @default(cuid())
+  offerId            String        @unique
+  opportunityId      String?
+  opportunity        Opportunity?  @relation(fields: [opportunityId], references: [id])
+  underwritingId     String?
+  underwriting       Underwriting? @relation(fields: [underwritingId], references: [id])
+  parcelId           String
+  parcel             Parcel        @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  buyerLegalName     String
+  sellerLegalName    String
+  price              Float
+  deposit            Float?
+  structure          String
+  contingencies      String?
+  expirationDate     DateTime?
+  closingDate        DateTime?
+  brokerCompensation String?
+  formName           String?
+  counselReviewStatus String   @default("not_reviewed")
+  approvalId         String?
+  communicatedAt     DateTime?
+  communicatedBy     String?
+  result             String        @default("draft")
+  notes              String?
+  createdAt          DateTime      @default(now())
+  contracts          Contract[]
+}
+
+model Contract {
+  id                    String     @id @default(cuid())
+  contractId            String     @unique
+  offerId               String?
+  offer                 Offer?     @relation(fields: [offerId], references: [id])
+  opportunityId         String?
+  opportunity           Opportunity? @relation(fields: [opportunityId], references: [id])
+  contractType          String
+  buyerLegalName        String
+  sellerLegalName       String
+  parcelId              String
+  parcel                Parcel     @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  signedDate            DateTime?
+  depositAmount         Float?
+  depositReceiptStatus  String     @default("not_received")
+  dueDiligenceDeadline  DateTime?
+  entitlementDeadline   DateTime?
+  extensionTerms        String?
+  terminationTerms      String?
+  titleStatus           String     @default("not_ordered")
+  surveyStatus          String     @default("not_ordered")
+  feasibilityStatus     String     @default("not_started")
+  closingDate           DateTime?
+  status                String     @default("draft")
+  documentId            String?
+  notes                 String?
+  createdAt             DateTime   @default(now())
+  closings              Closing[]
+}
+
+model Closing {
+  id                     String   @id @default(cuid())
+  closingId              String   @unique
+  contractId             String
+  contract               Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  parcelId               String
+  parcel                 Parcel   @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  closingDate            DateTime?
+  settlementProvider     String?
+  titlePolicyStatus      String   @default("pending")
+  fundsStatus            String   @default("pending")
+  prorationsStatus       String   @default("pending")
+  transferTaxStatus      String   @default("pending")
+  recordingStatus        String   @default("pending")
+  postClosingObligations String?
+  closedFileStatus       String   @default("open")
+  lessonsLearned         String?
+  notes                  String?
+}
+
+model Buyer {
+  id                   String    @id @default(cuid())
+  buyerId              String    @unique
+  name                 String
+  buyerType            String
+  tracks               String?
+  geographies          String?
+  productTypes         String?
+  criteria             String?
+  priceBasis           String?
+  takedownCapacity     String?
+  decisionRoute        String?
+  verificationSource   String?
+  verificationDate     DateTime?
+  confidentialityStatus String   @default("confidential")
+  status               String    @default("unverified")
+  nextStep             String?
+  nextStepOwner        String?
+  nextStepDate         DateTime?
+  notes                String?
+}
+
+model Task {
+  id         String    @id @default(cuid())
+  taskId     String    @unique
+  title      String
+  owner      String
+  dueDate    DateTime?
+  status     String    @default("open") // open | in_progress | blocked | done | cancelled
+  linkedType String
+  linkedId   String
+  notes      String?
+  recordClass String   @default("live")
+  createdAt  DateTime  @default(now())
+
+  @@index([owner, status])
+  @@index([status, dueDate])
+}
+
+model Document {
+  id             String   @id @default(cuid())
+  docId          String   @unique
+  title          String
+  linkedType     String
+  linkedId       String
+  sourceName     String
+  sourceDate     DateTime?
+  versionStatus  String   @default("working") // working | final | superseded
+  retentionClass String   @default("deal_file")
+  url            String?
+  hash           String?
+  notes          String?
+  parcelId       String?
+  parcel         Parcel?  @relation(fields: [parcelId], references: [id])
+  createdAt      DateTime @default(now())
+}
+
+model Suppression {
+  id           String   @id @default(cuid())
+  suppressionId String  @unique
+  personName   String?
+  companyName  String?
+  parcelKey    String?
+  address      String?
+  phone        String?
+  email        String?
+  channelScope String
+  reason       String
+  source       String
+  suppressedAt DateTime @default(now())
+  reviewer     String
+  notes        String?
+
+  @@index([parcelKey])
+}
+
+model SourceRecord {
+  id                  String   @id @default(cuid())
+  sourceId            String   @unique
+  sourceName          String
+  sourceUrl           String
+  datasetTitle        String
+  publisher           String?
+  metadataDate        DateTime?
+  retrievalDate       DateTime
+  agent               String
+  accessMethod        String
+  filters             String?
+  layerNames          String?
+  fieldsUsed          String?
+  recordCount         Int?
+  license             String?
+  personalDataFields  String?
+  attribution         String?
+  fileName            String?
+  fileFormat          String?
+  fileSize            String?
+  fileHash            String?
+  crs                 String?
+  version             String?
+  evidenceUse         String
+  confirmationNeeded  String
+  parcelId            String?
+  parcel              Parcel?  @relation(fields: [parcelId], references: [id])
+  notes               String?
+  recordClass         String   @default("live")
+  createdAt           DateTime @default(now())
+}
+
+model Evidence {
+  id         String    @id @default(cuid())
+  entityType String
+  entityId   String
+  field      String
+  label      String
+  sourceName String?
+  sourceDate DateTime?
+  reviewer   String?
+  note       String?
+  parcelId   String?
+  parcel     Parcel?   @relation(fields: [parcelId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+
+  @@index([entityType, entityId])
+  @@index([field, label])
+}
+
+model Activity {
+  id         String   @id @default(cuid())
+  at         DateTime @default(now())
+  actor      String
+  action     String
+  entityType String
+  entityId   String
+  summary    String
+  detailJson String?
+  gate       String?
+  result     String   @default("info") // info | permitted | refused | failed
+
+  @@index([at])
+  @@index([result])
+  @@index([entityType, entityId])
+}
+
+model Agent {
+  id                String @id @default(cuid())
+  slug              String @unique
+  number            Int    @unique
+  name              String
+  division          String
+  reportsTo         String
+  primaryOutput     String
+  mission           String
+  playbookMd        String
+  skillsJson        String
+  queueStagesJson   String
+  isManager         Boolean @default(false)
+}
+
+model ImportBatch {
+  id         String      @id @default(cuid())
+  template   String
+  fileName   String
+  rowCount   Int
+  status     String      @default("staged") // staged | promoted | rejected
+  errorsJson String?
+  createdAt  DateTime    @default(now())
+  rows       StagedRow[]
+}
+
+model StagedRow {
+  id         String      @id @default(cuid())
+  batchId    String
+  batch      ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  rowNumber  Int
+  dataJson   String
+  status     String      @default("staged") // staged | promoted | rejected
+  errorsJson String?
+}
+
+model AppSetting {
+  key   String @id
+  value String
+}
+
+model Sequence {
+  key   String @id
+  value Int    @default(0)
+}
