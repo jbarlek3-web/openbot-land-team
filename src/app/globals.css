@@ -78,7 +78,78 @@
   }
 
   .card {
-    @apply rounded-lg border border-line bg-white/70 shadow-card backdrop-blur-[2px];
+    /*
+     * From Uiverse.io by dylanharriscameron - https://uiverse.io/dylanharriscameron/stupid-mole-90
+     * MIT License, Copyright (c) dylanharriscameron (Dylan)
+     *
+     * The source's fixed 200x250 card and 150px red blob are expressed as
+     * percentages so the drifting glow scales to fluid app cards. The blob
+     * colour follows the brand via --ss-card-glow. Panel, outline, blur,
+     * radius and the 5s four-corner path keep the source values.
+     */
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 5px;
+    border-radius: 14px;
+    box-shadow: 0 22px 50px -32px rgba(28, 36, 29, 0.55);
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--ss-card-glow, #3d5f3f);
+    opacity: 1;
+    filter: blur(12px);
+    pointer-events: none;
+    animation: ss-card-blob 5s infinite ease;
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 5px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(24px);
+    outline: 2px solid white;
+    pointer-events: none;
+  }
+
+  .card > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  @keyframes ss-card-blob {
+    0% {
+      transform: translate(-100%, -100%) translate3d(0, 0, 0);
+    }
+    25% {
+      transform: translate(-100%, -100%) translate3d(100%, 0, 0);
+    }
+    50% {
+      transform: translate(-100%, -100%) translate3d(100%, 100%, 0);
+    }
+    75% {
+      transform: translate(-100%, -100%) translate3d(0, 100%, 0);
+    }
+    100% {
+      transform: translate(-100%, -100%) translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card::before {
+      animation: none;
+    }
   }
 
   .rule {
@@ -123,5 +194,42 @@
   }
   .prose-playbook blockquote {
     @apply my-4 border-l-2 border-ochre-300 pl-4 italic text-ink-soft;
+  }
+
+  /*
+   * From Uiverse.io by AatreyuShau - https://uiverse.io/AatreyuShau/breezy-turkey-82
+   * MIT License, Copyright (c) AatreyuShau (Rusty)
+   *
+   * Universal backdrop. The two layers keep the source values (opacity, colour,
+   * lighting); the wrapper only scales overall strength so text keeps contrast
+   * on the parchment surface. Tune with --ss-terrain-strength on .ss-terrain.
+   */
+  .ss-terrain {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: var(--ss-terrain-strength, 0.24);
+  }
+
+  .ss-terrain__island {
+    position: absolute;
+    opacity: 0.65;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    background: rgb(52, 65, 73);
+    filter: url(#ss-terrain-octave-1) brightness(20) contrast(1);
+  }
+
+  .ss-terrain__veil {
+    position: absolute;
+    opacity: 0.5;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    background: rgb(52, 65, 73);
+    filter: url(#ss-terrain-octave-2) brightness(20) contrast(1);
   }
 }

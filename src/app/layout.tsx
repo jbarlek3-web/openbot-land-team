@@ -6,6 +6,7 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 import { Sidebar, MobileNav } from "@/components/shell/Sidebar";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { TerrainBackdrop } from "@/components/shell/TerrainBackdrop";
 
 const appUrl = process.env.APP_URL ?? "https://land-forge.com";
 
@@ -38,7 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <ServiceWorkerRegister />
-        <div className="lg:grid lg:min-h-screen lg:grid-cols-[236px_1fr]">
+        <TerrainBackdrop />
+        <div className="relative z-10 lg:grid lg:min-h-screen lg:grid-cols-[236px_1fr]">
           <Sidebar />
           <div className="flex min-h-screen flex-col">
             <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
