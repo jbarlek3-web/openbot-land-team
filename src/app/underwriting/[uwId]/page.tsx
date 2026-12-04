@@ -97,6 +97,11 @@ export default async function UnderwritingDetailPage({
               {view.presentable ? "Presentable" : `${outputs.blockingCount ?? 0} blocking item(s)`}
             </Chip>
             {lead ? <Chip tone="border-line bg-parchment/60 text-ink-soft">Lead stage: {lead.stage.replaceAll("_", " ")}</Chip> : null}
+            <OpenThreadButton
+              underwritingId={view.id}
+              redirectTo={`/underwriting/${encodeURIComponent(view.uwId)}`}
+              label="Message about this deal"
+            />
             <Link href={`/parcels/${view.parcelKey}`} className={secondaryButtonClass}>
               Open parcel
             </Link>
@@ -405,3 +410,4 @@ function Row({ label, value, note, strong = false }: { label: string; value: str
     </tr>
   );
 }
+import { OpenThreadButton } from "@/features/messages/components/OpenThreadButton";

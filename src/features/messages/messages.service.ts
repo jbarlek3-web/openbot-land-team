@@ -99,22 +99,62 @@ function threadKindFor(input: CreateThreadInput): ThreadKind {
   return "agent";
 }
 
+/** Lead threads default to Agent 03; deal threads default to Agent 06 (post-contract feasibility). */
+const DEFAULT_LEAD_AGENT = "land-acquisition-manager";
+const DEFAULT_DEAL_AGENT = "feasibility-manager";
+
+type ThreadSubject = { title: string; agentSlug: string | null };
+
+async function resolveSubject(input: CreateThreadInput): Promise<ThreadSubject | null> {
+  if (input.leadId) {
+    const lead = await db.lead.findUnique({
+      where: { id: input.leadId },
+      select: { leadId: true, parcel: { select: { parcelKey: true } } },
+    });
+    if (!lead) throw new DomainError("That lead is not in the pipeline.");
+    return { title: `Lead ${lead.leadId} · ${lead.parcel.parcelKey}`, agentSlug: DEFAULT_LEAD_AGENT };
+  }
+  if (input.underwritingId) {
+    const packet = await db.underwriting.findUnique({
+      where: { id: input.underwritingId },
+      select: { uwId: true, parcel: { select: { parcelKey: true } } },
+    });
+    if (!packet) throw new DomainError("That underwriting packet is not in the record.");
+    return { title: `Deal ${packet.uwId} · ${packet.parcel.parcelKey}`, agentSlug: DEFAULT_DEAL_AGENT };
+  }
+  return null;
+}
+
 /**
  * Opens a thread, or returns the existing one when an agent thread already exists
- * for that bot (one standing channel per agent, as the build report specifies).
+ * for that bot or the lead/deal already has its standing thread. Subject threads
+ * get a default owner bot so playbook replies stay available.
  */
 export async function openThread(input: CreateThreadInput): Promise<{ threadId: string; created: boolean }> {
-  const agent = input.agentSlug
-    ? await db.agent.findUnique({ where: { slug: input.agentSlug }, select: { slug: true, name: true } })
+  const subject = await resolveSubject(input);
+  const requestedSlug = input.agentSlug ?? subject?.agentSlug ?? null;
+  const agent = requestedSlug
+    ? await db.agent.findUnique({ where: { slug: requestedSlug }, select: { slug: true, name: true } })
     : null;
   if (input.agentSlug && !agent) throw new DomainError("That agent is not in the 22-agent catalog.");
 
-  if (agent) {
+  if (input.leadId) {
+    const existing = await db.thread.findFirst({ where: { leadId: input.leadId, kind: "lead" }, select: { id: true } });
+    if (existing) return { threadId: existing.id, created: false };
+  }
+  if (input.underwritingId) {
+    const existing = await db.thread.findFirst({
+      where: { underwritingId: input.underwritingId, kind: "deal" },
+      select: { id: true },
+    });
+    if (existing) return { threadId: existing.id, created: false };
+  }
+  if (agent && !subject) {
     const existing = await db.thread.findFirst({ where: { agentSlug: agent.slug, kind: "agent" }, select: { id: true } });
     if (existing) return { threadId: existing.id, created: false };
   }
 
-  const title = input.title?.trim() || agent?.name || "Untitled thread";
+  const title = input.title?.trim() || subject?.title || agent?.name || "Untitled thread";
   const thread = await db.thread.create({
     data: {
       kind: threadKindFor(input),

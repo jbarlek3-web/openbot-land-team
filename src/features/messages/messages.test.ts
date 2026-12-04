@@ -96,4 +96,33 @@ describe("message center service", () => {
     const suggestions = await getReplySuggestions(threads[0]!.id);
     expect(suggestions.length).toBeGreaterThanOrEqual(2);
   });
+
+  it("opens one standing thread per lead, titled from the record", async () => {
+    const parcel = await db.parcel.create({
+      data: { parcelKey: "PA-TEST-001", state: "PA", county: "Cumberland", parcelId: "test-parcel" },
+    });
+    const lead = await db.lead.create({
+      data: {
+        leadId: "LD-TEST-001",
+        parcelId: parcel.id,
+        track: "land",
+        sourceName: "Test source",
+        sourceDate: new Date("2026-01-01"),
+      },
+    });
+
+    const first = await openThread({ leadId: lead.id });
+    expect(first.created).toBe(true);
+    const second = await openThread({ leadId: lead.id });
+    expect(second).toEqual({ threadId: first.threadId, created: false });
+
+    const detail = await getThread(first.threadId);
+    expect(detail?.kind).toBe("lead");
+    expect(detail?.title).toBe("Lead LD-TEST-001 · PA-TEST-001");
+  });
+
+  it("rejects lead and deal subjects that are not in the record", async () => {
+    await expect(openThread({ leadId: "missing-lead" })).rejects.toThrow(/not in the pipeline/);
+    await expect(openThread({ underwritingId: "missing-uw" })).rejects.toThrow(/not in the record/);
+  });
 });

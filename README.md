@@ -81,16 +81,28 @@ Boundaries: pages read through services, never Prisma directly (except small rea
 ## Verification performed
 
 - `npx tsc --noEmit`: clean.
-- `npx vitest run`: 40 tests passing (7 files), including the SQLite integration workflow.
-- `npx next build --webpack`: all 15 routes compile and render dynamically (`ƒ`), so no page bakes a build-time database snapshot.
+- `npx vitest run`: 69 tests passing (13 files), including the SQLite integration workflow.
+- `npx next build --webpack`: all routes compile and render dynamically (`ƒ`), so no page bakes a build-time database snapshot.
 - `npm run sample`: completes with `UW-0001`, `APR-0001`, `OFR-0001`, `T-0006`.
-- `npm run smoke`: 11 page-data checks pass (command center, pipeline, parcel detail, underwriting list/detail, approvals with resolved subject links, 22 agents with playbooks, 12 intake templates, 4 PA sources, audit trail, 3 counties / 11 municipalities).
+- `npm run smoke`: 12 page-data checks pass, adding the message center (22 agent threads, scripted replies).
 
 The dev server cannot be probed over HTTP from this machine's sandbox (loopback connections are blocked), so `scripts/smoke.ts` exercises the same service reads each page performs. Open `http://localhost:3010` after `npm run dev` for the rendered check.
 
 ## OpenBot pack
 
 `npm run openbot:export` writes `openbot-pack/catalog/*.yaml` in OpenBot's bot format (id, name, title, role_description, avatar_seed, type, system_prompt, skills) and copies the shipped `SKILL.md` files. The README in that folder lists every bot and notes the skill names the brief references that are not shipped as `SKILL.md` files.
+
+## PWA, message center and Grok voice
+
+The app installs as a PWA (manifest, service worker, offline shell) and carries a message center at `/messages`: one standing thread per bot plus one standing thread per lead or deal, opened from the parcel or underwriting header. Agent replies are scripted excerpts of each bot's playbook, stored with `scripted = true` and labeled **Scripted**; nothing is sent externally. Sends are audit-logged with metadata only — message bodies never enter the audit detail.
+
+In-app voice is Grok Voice (xAI) over WebSocket, push-to-talk, PCM16 at 24 kHz. It is **off until a key is configured**:
+
+1. Create an API key at console.x.ai.
+2. Add `XAI_API_KEY=...` to `.env` (gitignored; never commit it). Optional: `XAI_VOICE_MODEL`, `XAI_VOICE`.
+3. Restart `npm run dev`. Open a thread, expand *Grok voice session*, hold to talk, release to send. The transcript can be saved as a voice note.
+
+Without the key the session route returns 503 and the panel says so; it never falls back silently. Ephemeral client tokens are minted server-side (10/min) and never logged. CSP allows `api.x.ai` and `wss://api.x.ai` only, the microphone is limited to this origin, and the service worker never caches `/api/*` or CRM pages. The SQLite file holds owner and deal data: back up by copying `prisma/dev.db` with the app stopped, and keep the copy encrypted.
 
 ## Deploying to land-forge.com
 
@@ -105,4 +117,4 @@ Deployment itself is an external action and needs J. Barlek's approval of the ex
 
 ## Non-goals for v1
 
-No LLM chat inside the app (the OpenBot pack covers conversational agents), no automated scraping, no email/phone sending, no e-signature, no billing. Approval is a recorded decision in this system; actual sending, signing and spending stay human actions performed outside it.
+No live LLM chat inside the app yet (agent replies are scripted playbook excerpts; the OpenBot pack covers conversational agents), no automated scraping, no email/phone sending, no e-signature, no billing. Approval is a recorded decision in this system; actual sending, signing and spending stay human actions performed outside it.

@@ -18,6 +18,16 @@ function preview(text: string): string {
   return flat.length > 90 ? `${flat.slice(0, 90)}…` : flat;
 }
 
+const KIND_LABELS: Record<string, string> = { lead: "Lead thread", deal: "Deal thread", system: "System thread" };
+
+/** Standing agent channels read as the bot; lead/deal channels read as the record. */
+function threadLabel(thread: { kind: string; title: string; agent: { number: number; name: string } | null }): string {
+  if (thread.kind === "agent" && thread.agent) {
+    return `${String(thread.agent.number).padStart(2, "0")} · ${thread.agent.name}`;
+  }
+  return thread.title;
+}
+
 function MessageBubble({ message }: { message: MessageView }) {
   const fromOperator = message.authorType === "user";
   return (
@@ -79,7 +89,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="truncate text-[13px] font-medium text-ink">
-                          {thread.agent ? `${String(thread.agent.number).padStart(2, "0")} · ${thread.agent.name}` : thread.title}
+                          {threadLabel(thread)}
                         </span>
                         <span className="shrink-0 font-mono text-[10px] text-ink-faint">{formatDateTime(thread.updatedAt)}</span>
                       </div>
@@ -118,8 +128,14 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
 
         {selected ? (
           <Card
-            title={selected.agent ? selected.agent.name : selected.title}
-            eyebrow={selected.agent ? `Agent ${String(selected.agent.number).padStart(2, "0")} · ${selected.agent.division}` : selected.kind}
+            title={selected.kind === "agent" && selected.agent ? selected.agent.name : selected.title}
+            eyebrow={
+              selected.kind !== "agent" && selected.agent
+                ? `${KIND_LABELS[selected.kind] ?? selected.kind} · Agent ${String(selected.agent.number).padStart(2, "0")} · ${selected.agent.division}`
+                : selected.agent
+                  ? `Agent ${String(selected.agent.number).padStart(2, "0")} · ${selected.agent.division}`
+                  : selected.kind
+            }
             action={
               <div className="flex items-center gap-2">
                 <Chip tone="border-ochre-300 bg-ochre-50 text-ochre-700">Scripted playbook channel</Chip>

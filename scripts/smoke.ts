@@ -92,7 +92,7 @@ const checks: { name: string; run: () => Promise<string> }[] = [
     run: async () => {
       const threads = await listThreads();
       if (threads.length < 22) throw new Error(`Expected one thread per agent, found ${threads.length}. Run npm run db:seed.`);
-      const first = threads.find((thread) => thread.agentSlug);
+      const first = threads.find((thread) => thread.kind === "agent" && thread.agentSlug);
       if (!first) throw new Error("No agent thread found.");
       const detail = await getThread(first.id);
       if (!detail?.messages.length) throw new Error("Agent thread has no seeded welcome message.");

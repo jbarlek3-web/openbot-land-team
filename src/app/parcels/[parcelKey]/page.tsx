@@ -90,6 +90,11 @@ export default async function ParcelPage({
             {parcel.recordClass === "sample" ? <Chip tone="border-ochre-300 bg-ochre-50 text-ochre-700">Sample record — contact blocked</Chip> : null}
             <StageChip stage={stage} />
             <EvidenceChip label={parcel.evidenceLabel} />
+            <OpenThreadButton
+              leadId={lead.id}
+              redirectTo={`/parcels/${encodeURIComponent(parcel.parcelKey)}`}
+              label="Message about this lead"
+            />
             <Link href={underwritingHref} className={buttonClass}>
               Start underwriting
             </Link>
@@ -374,3 +379,4 @@ export default async function ParcelPage({
     </div>
   );
 }
+import { OpenThreadButton } from "@/features/messages/components/OpenThreadButton";
