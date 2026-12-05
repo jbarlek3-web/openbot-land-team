@@ -138,3 +138,15 @@ Verify the endpoint with `npx tsx scripts/mcp-smoke.ts` (reads `MCP_API_TOKEN` a
 ```json
 {"mcpServers":{"shadow-solutions-os":{"url":"http://localhost:3010/api/mcp","headers":{"Authorization":"Bearer <token>"}}}}
 ```
+
+### Remote access (quick tunnel)
+
+To let an MCP client reach the endpoint from another machine, put a Cloudflare quick tunnel in front of the app (no account needed):
+
+```powershell
+pwsh -File scripts/start-tunnel.ps1
+```
+
+The script downloads `cloudflared` on first use and prints a `https://<random>.trycloudflare.com` URL. Point the client at `<url>/api/mcp` with the same bearer token. The quick-tunnel URL is public and changes on every restart, so treat it as disposable: rotate it freely, and keep the token in `.env`.
+
+Only `/api/mcp` is reachable through the tunnel. `src/proxy.ts` answers 404 on every other path for tunnel hostnames, so the single-user UI never becomes public through it; localhost and LAN traffic are untouched. The tunnel also stays behind the bearer token and the route's session and rate limits.
