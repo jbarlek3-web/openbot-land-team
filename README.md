@@ -148,5 +148,18 @@ pwsh -File scripts/start-tunnel.ps1
 ```
 
 The script downloads `cloudflared` on first use and prints a `https://<random>.trycloudflare.com` URL. Point the client at `<url>/api/mcp` with the same bearer token. The quick-tunnel URL is public and changes on every restart, so treat it as disposable: rotate it freely, and keep the token in `.env`.
+Only `/api/mcp` is reachable from outside. `src/proxy.ts` treats any host that is not localhost or a private LAN address as public and answers 404 on every path except `/api/mcp`, so the single-user UI never becomes public through a tunnel, whatever the provider; local traffic is untouched. A real deployment host can be allowlisted later with `PUBLIC_UI_HOSTS` once the app has authentication. The endpoint also stays behind the bearer token and the route's session and rate limits.
 
-Only `/api/mcp` is reachable through the tunnel. `src/proxy.ts` answers 404 on every other path for tunnel hostnames, so the single-user UI never becomes public through it; localhost and LAN traffic are untouched. The tunnel also stays behind the bearer token and the route's session and rate limits.
+### Local stdio connector (no tunnel)
+
+When the MCP client runs on this same machine, skip the tunnel entirely. `scripts/mcp-stdio.ts` serves the same 8 tools over stdio:
+
+```powershell
+node --env-file=.env node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.json scripts/mcp-stdio.ts
+```
+
+The `--tsconfig` flag matters: without it, tsx resolves the `@/` path aliases from the current directory and fails when the client launches the process outside the repo. A stdio client entry uses absolute paths:
+
+```json
+{"mcpServers":{"shadow-solutions-os-local":{"command":"C:/Program Files/nodejs/node.exe","args":["--env-file","<repo>/.env","<repo>/node_modules/tsx/dist/cli.mjs","--tsconfig","<repo>/tsconfig.json","<repo>/scripts/mcp-stdio.ts"]}}}
+```
