@@ -57,3 +57,9 @@ Credits are kept as comments at both code sites per the Uiverse licence requirem
 **Notes.** The "N" badge and "1 Issue" chip in screenshots come from the Next dev overlay, not the app. The dev hydration warning comes from tool-injected attributes; production smoke passes. `_ref/` holds the user's UI/UX resource repo, is gitignored, and is a curated link list (fonts, colors, icons, design systems). The user invoked muapi-ui-design, stop-slop and web-design-reviewer: apply them as token/atomic consistency, copy cleanup (no em dashes, active voice) and this review workflow. No mockup image was generated.
 
 **Remaining.** Fix the three issues, re-shoot 375 and 1280, then review agents, parcel detail, underwriting, approvals, intake, audit, markets and sources. Re-run all gates (clean `.next` before the build; retry on EPERM). Commit and push.
+
+## Repo merge — 2026-12-04 19:00
+
+Pulled `origin/main` (621ed72, merge of PR #1) into `feat/pwa-voice` with `--allow-unrelated-histories -X ours`. The merge adds three top-level directories: `terra-agent/` (the upstream Next.js app snapshot that generates the OpenBot pack), `catalog/` and `skills/` (the generated 22-agent, 16-skill pack). Every root file of the working app stays as-is. `terra-agent/` is a reference snapshot, not a build target; do not edit it, and do not run its Prisma integration tests against this database.
+
+The import audit in `terra-agent/AUDIT.md` flags four high and one moderate dependency advisories (`effect`/`deepmerge-ts` via Prisma tooling, `csv-parse` < 7.0.2 in intake CSV parsing) and a 3.5 MB brand logo. Treat those as follow-ups before any deployment.
