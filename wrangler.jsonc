@@ -1,0 +1,37 @@
+{
+  // Cloudflare Workers deployment for land-forge.com (OpenNext adapter).
+  // Before first deploy: create the D1 database and replace database_id below:
+  //   npx wrangler d1 create land-forge
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "land-forge",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-05-05",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "land-forge",
+      // PLACEHOLDER: replace with the id printed by `npx wrangler d1 create land-forge`.
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_URL": "https://land-forge.com",
+    // Public deployment gate (src/proxy.ts): these hosts require operator
+    // Basic auth and fail closed until the OPERATOR_* secrets are set.
+    "PUBLIC_UI_HOSTS": "land-forge.com,www.land-forge.com"
+  },
+  // Secrets are NOT stored here. Set them with `npx wrangler secret put`:
+  //   OPERATOR_USERNAME, OPERATOR_PASSWORD_SHA256, MCP_API_TOKEN,
+  //   XAI_API_KEY (optional, in-app voice), XAI_VOICE_MODEL, XAI_VOICE.
+  // Custom domains are attached after deploy (dashboard or `routes` here);
+  // DNS for land-forge.com is not changed by this config.
+  "observability": {
+    "enabled": true
+  }
+}

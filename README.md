@@ -104,14 +104,51 @@ In-app voice is Grok Voice (xAI) over WebSocket, push-to-talk, PCM16 at 24 kHz. 
 
 Without the key the session route returns 503 and the panel says so; it never falls back silently. Ephemeral client tokens are minted server-side (10/min) and never logged. CSP allows `api.x.ai` and `wss://api.x.ai` only, the microphone is limited to this origin, and the service worker never caches `/api/*` or CRM pages. The SQLite file holds owner and deal data: back up by copying `prisma/dev.db` with the app stopped, and keep the copy encrypted.
 
-## Deploying to land-forge.com
+## Deploying to land-forge.com (Cloudflare Workers)
 
-Not deployed by this build. The intended path:
+The app is converted for Cloudflare Workers via the OpenNext adapter
+(`@opennextjs/cloudflare`) with a D1 database accessed through Prisma's D1
+adapter. Local development and tests are unchanged: SQLite file via
+`DATABASE_URL`. On Workers, `src/server/db.ts` builds a per-request Prisma
+client from the `DB` D1 binding; the operator Basic-auth gate
+(`src/proxy.ts`), approval gates, and MCP bearer-token check are unchanged.
 
-1. Switch `prisma/schema.prisma` to `provider = "postgresql"` and point `DATABASE_URL` at a managed Postgres instance.
-2. Run `npx prisma migrate deploy` (or `db push` for the first cut) and `npm run db:seed`.
-3. Deploy to Vercel with `APP_URL=https://land-forge.com` and the Postgres URL; add the domain in Vercel.
-4. Add authentication and per-user audit identity before any second person gets access. Today the app is single-operator and assumes J. Barlek.
+Not yet deployed. Remaining steps, in order:
+
+1. Log in: `npx wrangler login`.
+2. Create the database: `npx wrangler d1 create land-forge`, then paste the
+   printed `database_id` into `wrangler.jsonc` (replacing
+   `REPLACE_WITH_D1_DATABASE_ID`).
+3. Apply the schema: `npm run db:d1:migrate:remote`
+   (runs `migrations/0001_init.sql`, generated from the Prisma schema).
+4. Seed: `npm run db:d1:seed:export` (writes `prisma/d1-seed.sql` from a
+   throwaway seeded SQLite database), then `npm run db:d1:seed:remote`.
+5. Set secrets (never committed):
+   `npx wrangler secret put OPERATOR_USERNAME`,
+   `npx wrangler secret put OPERATOR_PASSWORD_SHA256` (SHA-256 hex of the
+   operator password), `npx wrangler secret put MCP_API_TOKEN`, and
+   optionally `XAI_API_KEY` for in-app voice. `APP_URL` and
+   `PUBLIC_UI_HOSTS` are plain vars already in `wrangler.jsonc`. Without
+   the operator secrets the public hosts fail closed with 503.
+6. Deploy: `npm run deploy:cf` (OpenNext build + `wrangler deploy`).
+7. Attach the custom domains `land-forge.com` and `www.land-forge.com` to
+   the `land-forge` Worker (Cloudflare dashboard, or a `routes` entry in
+   `wrangler.jsonc`). This requires the domain's DNS to be on Cloudflare;
+   preserve the existing IONOS mail records (MX/SPF/DMARC/DKIM) when moving
+   or adding records.
+8. Verify: unauthenticated request to `https://land-forge.com` returns 401,
+   operator login loads the 22 agents, `/api/mcp` rejects a missing/wrong
+   bearer token, and a sample property runs through the approval gates.
+
+Local Workers preview (uses a local D1, no Cloudflare account needed):
+`npm run db:d1:migrate:local`, `npm run db:d1:seed:export`,
+`npm run db:d1:seed:local`, then `npm run preview:cf`.
+
+Schema changes after launch: edit `prisma/schema.prisma`, generate a new
+migration with
+`npx prisma migrate diff --from-schema-datamodel <old-schema> --to-schema-datamodel prisma/schema.prisma --script > migrations/000N_<name>.sql`,
+apply it with `npm run db:d1:migrate:remote`, and keep the local SQLite
+workflow in sync with `npm run db:push`.
 
 Deployment itself is an external action and needs J. Barlek's approval of the exact hosting and domain action.
 

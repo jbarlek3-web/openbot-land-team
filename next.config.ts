@@ -1,4 +1,10 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+// Exposes Cloudflare bindings (wrangler.jsonc) during `next dev`.
+// No-op outside development; local dev still uses the SQLite file (see
+// src/server/db.ts).
+initOpenNextCloudflareForDev();
 
 /**
  * Turbopack is disabled in the npm scripts (`next dev/build --webpack`): on Windows
@@ -36,7 +42,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  serverExternalPackages: ["@prisma/client"],
+  // OpenNext Prisma-on-Workers requirement: both the client and the
+  // generated .prisma/client must stay external so they are bundled for
+  // the workerd runtime.
+  serverExternalPackages: ["@prisma/client", ".prisma/client"],
   outputFileTracingRoot: process.cwd(),
   agentRules: false,
   experimental: {

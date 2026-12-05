@@ -1,5 +1,9 @@
 node_modules/
 .next/
+.open-next/
+.wrangler/
+.dev.vars
+prisma/d1-seed.sql
 out/
 *.db
 *.db-journal
