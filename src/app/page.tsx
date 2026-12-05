@@ -43,7 +43,7 @@ export default async function CommandPage({ searchParams }: { searchParams: Sear
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Parcels on file"
           value={snapshot.parcelCount}
@@ -201,7 +201,7 @@ export default async function CommandPage({ searchParams }: { searchParams: Sear
 
       <div className="flex flex-wrap gap-2">
         {(["found", "screened", "qualified", "underwriting", "presented"] as Stage[]).map((stage) => (
-          <Link key={stage} href={`/pipeline?stage=${stage}`} className="inline-flex items-center gap-2 rounded-md border border-line bg-white/50 px-3 py-1.5 text-xs text-ink-soft hover:bg-white">
+          <Link key={stage} href={`/pipeline?stage=${stage}`} className="inline-flex items-center gap-2 rounded-md border border-line bg-panel/50 px-3 py-1.5 text-xs text-ink-soft hover:bg-panel">
             <StageChip stage={stage} />
             {snapshot.stageCounts[stage] ?? 0}
           </Link>

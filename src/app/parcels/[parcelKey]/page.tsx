@@ -102,7 +102,7 @@ export default async function ParcelPage({
         }
       />
 
-      <div className="grid gap-5 lg:grid-cols-[1.55fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.55fr_1fr]">
         <div className="space-y-5">
           <Card eyebrow="Identity" title="Parcel facts">
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">

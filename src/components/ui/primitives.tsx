@@ -25,7 +25,7 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div className="max-w-3xl">
+      <div className="min-w-0 max-w-3xl wrap-anywhere">
         {eyebrow ? <div className="eyebrow mb-1.5">{eyebrow}</div> : null}
         <h1 className="font-display text-[30px] leading-tight text-ink">{title}</h1>
         {description ? <div className="mt-2 text-sm leading-6 text-ink-soft">{description}</div> : null}
@@ -56,7 +56,8 @@ export function Stat({
   return (
     <div className={cn("card border-l-2 p-4", toneClass)}>
       <div className="eyebrow">{label}</div>
-      <div className="mt-1.5 font-display text-[26px] leading-none text-ink">{value}</div>
+      {/* Orbitron's zero is a slashed square that reads as a checkbox at stat size, so values use mono digits. */}
+      <div className="mt-1.5 font-mono text-[24px] font-medium leading-none tabular-nums text-ink">{value}</div>
       {detail ? <div className="mt-2 text-xs leading-5 text-ink-faint">{detail}</div> : null}
     </div>
   );
@@ -131,7 +132,7 @@ export function ApprovalStatusChip({ status }: { status: string }) {
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-line-strong bg-white/40 px-6 py-10 text-center">
+    <div className="rounded-lg border border-dashed border-line-strong bg-panel/40 px-6 py-10 text-center">
       <div className="font-display text-lg text-ink">{title}</div>
       {description ? <p className="mx-auto mt-1.5 max-w-md text-sm leading-6 text-ink-faint">{description}</p> : null}
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}

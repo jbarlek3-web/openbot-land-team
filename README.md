@@ -118,3 +118,23 @@ Deployment itself is an external action and needs J. Barlek's approval of the ex
 ## Non-goals for v1
 
 No live LLM chat inside the app yet (agent replies are scripted playbook excerpts; the OpenBot pack covers conversational agents), no automated scraping, no email/phone sending, no e-signature, no billing. Approval is a recorded decision in this system; actual sending, signing and spending stay human actions performed outside it.
+
+## MCP connector (Muse)
+
+The app exposes a Model Context Protocol server at `POST /api/mcp` so an MCP client such as Muse can work the lead database directly. Every call requires `Authorization: Bearer <MCP_API_TOKEN>`; without a configured token the route returns 503, and a wrong or missing token returns 401. Sessions expire after 30 minutes and the route allows 20 concurrent sessions and 240 requests per minute per IP.
+
+Set the token in `.env` (gitignored) and restart:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# add MCP_API_TOKEN=<value> to .env
+npm run dev
+```
+
+Tools: `list_leads`, `get_lead`, `create_lead`, `advance_lead_stage`, `add_evidence`, `import_leads`, `list_import_batches`, `list_agents`. Mutations call the same services as the UI, so stage transitions, evidence requirements and the outreach and price gates apply unchanged, and the audit log records the actor as `Muse (MCP)`. No tool can contact an owner, set prices, sign or spend; those stay behind J. Barlek's approval gates in the app.
+
+Verify the endpoint with `npx tsx scripts/mcp-smoke.ts` (reads `MCP_API_TOKEN` and optional `MCP_URL`). A typical MCP client entry:
+
+```json
+{"mcpServers":{"shadow-solutions-os":{"url":"http://localhost:3010/api/mcp","headers":{"Authorization":"Bearer <token>"}}}}
+```

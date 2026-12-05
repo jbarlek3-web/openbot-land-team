@@ -55,7 +55,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Se
             key={item.key}
             href={item.key === "pending" ? "/approvals" : `/approvals?status=${item.key}`}
             className={`rounded-md border px-3 py-1.5 text-xs ${
-              tab === item.key ? "border-forest-700 bg-forest-800 text-paper" : "border-line bg-white/60 text-ink-soft hover:bg-white"
+              tab === item.key ? "border-forest-700 bg-forest-800 text-paper" : "border-line bg-panel/60 text-ink-soft hover:bg-panel"
             }`}
           >
             {item.label}
@@ -114,7 +114,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Se
               ) : null}
 
               {approval.status === "pending" ? (
-                <form action={decideApprovalAction} className="mt-4 space-y-3 rounded-md border border-line bg-white/40 px-3 py-3">
+                <form action={decideApprovalAction} className="mt-4 space-y-3 rounded-md border border-line bg-panel/40 px-3 py-3">
                   <input type="hidden" name="approvalId" value={approval.approvalId} />
                   <input type="hidden" name="redirectTo" value="/approvals" />
                   <div className="grid gap-3 sm:grid-cols-[1fr_170px]">

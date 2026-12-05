@@ -109,7 +109,7 @@ export default async function UnderwritingDetailPage({
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 lg:grid-cols-4">
         <KeyValue label="Finished-lot value" value={<span className="font-display text-xl">{formatMoney(outputs.finishedLotValue)}</span>} />
         <KeyValue label="Hard + soft" value={<span className="font-display text-xl">{formatMoney((outputs.hardTotal ?? 0) + (outputs.softTotal ?? 0))}</span>} />
         <KeyValue label="Target profit" value={<span className="font-display text-xl">{formatMoney(outputs.targetProfit)}</span>} />
@@ -119,7 +119,7 @@ export default async function UnderwritingDetailPage({
         />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-5">
           <Card eyebrow="Result" title="Residual build-up">
             <Table>

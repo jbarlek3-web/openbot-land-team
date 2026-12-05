@@ -32,7 +32,7 @@ export function InstallPrompt() {
         if (choice.outcome === "accepted") setEvent(null);
       }}
     >
-      Install Shadow OS on this device
+      Install Terra Agent on this device
     </button>
   );
 }

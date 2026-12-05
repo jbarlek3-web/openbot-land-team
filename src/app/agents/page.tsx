@@ -29,7 +29,7 @@ export default async function AgentsPage() {
               </div>
               <div className="grid gap-3 md:grid-cols-2">
                 {members.map((agent) => (
-                  <Link key={agent.slug} href={`/agents/${agent.slug}`} className="card group p-4 transition-colors hover:border-forest-300 hover:bg-white">
+                  <Link key={agent.slug} href={`/agents/${agent.slug}`} className="card group p-4 transition-colors hover:border-forest-300 hover:bg-panel">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">Agent {agent.number}</div>

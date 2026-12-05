@@ -63,7 +63,7 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
           <Card eyebrow="Skills" title={`${skills.length} linked skills`}>
             <div className="flex flex-wrap gap-1.5">
               {skills.map((skill) => (
-                <Chip key={skill} tone="border-line bg-white/60 text-ink-soft">
+                <Chip key={skill} tone="border-line bg-panel/60 text-ink-soft">
                   {titleCase(skill)}
                 </Chip>
               ))}

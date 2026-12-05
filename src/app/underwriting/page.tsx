@@ -64,7 +64,7 @@ export default async function UnderwritingPage({ searchParams }: { searchParams:
             </thead>
             <tbody>
               {records.map((record) => (
-                <tr key={record.uwId} className="hover:bg-white/50">
+                <tr key={record.uwId} className="hover:bg-panel/50">
                   <Td>
                     <Link href={`/underwriting/${record.uwId}`} className="font-mono text-xs font-medium text-forest-800 underline decoration-forest-200">
                       {record.uwId}

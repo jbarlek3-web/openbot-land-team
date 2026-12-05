@@ -109,7 +109,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Sea
                   const lead = parcel.leads[0];
                   const underwriting = parcel.underwritings[0];
                   return (
-                    <tr key={parcel.parcelKey} className="hover:bg-white/50">
+                    <tr key={parcel.parcelKey} className="hover:bg-panel/50">
                       <Td>
                         <div className="flex flex-wrap items-center gap-2">
                           <Link href={`/parcels/${parcel.parcelKey}`} className="font-mono text-[12px] font-medium text-forest-800 underline decoration-forest-200">

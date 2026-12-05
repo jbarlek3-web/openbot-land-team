@@ -1,13 +1,13 @@
 {
-  "name": "Shadow Solutions OS",
-  "short_name": "Shadow OS",
+  "name": "Terra Agent",
+  "short_name": "Terra Agent",
   "description": "Shadow Solutions — land sourcing operating system. Parcel pipeline, 22 agents, approval gates.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f4f1e8",
-  "theme_color": "#1e3d32",
+  "background_color": "#0A1622",
+  "theme_color": "#0A1622",
   "icons": [
     {
       "src": "/icons/icon-192.png",

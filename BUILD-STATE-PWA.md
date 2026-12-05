@@ -58,8 +58,20 @@ Credits are kept as comments at both code sites per the Uiverse licence requirem
 
 **Remaining.** Fix the three issues, re-shoot 375 and 1280, then review agents, parcel detail, underwriting, approvals, intake, audit, markets and sources. Re-run all gates (clean `.next` before the build; retry on EPERM). Commit and push.
 
-## Repo merge — 2026-12-04 19:00
+## Terra Agent UI adopted — 2026-12-04 19:13
 
-Pulled `origin/main` (621ed72, merge of PR #1) into `feat/pwa-voice` with `--allow-unrelated-histories -X ours`. The merge adds three top-level directories: `terra-agent/` (the upstream Next.js app snapshot that generates the OpenBot pack), `catalog/` and `skills/` (the generated 22-agent, 16-skill pack). Every root file of the working app stays as-is. `terra-agent/` is a reference snapshot, not a build target; do not edit it, and do not run its Prisma integration tests against this database.
+The user rejected the light Shadow Solutions UI and pointed at the repo's `terra-agent/` snapshot as the app to run. The root app now uses that snapshot: dark theme (`#0A1622`), Space Grotesk body and Orbitron display type, cyan/green accents, the scoped terrain backdrop and glow cards retuned for dark surfaces. `src/`, `public/`, `content/`, `docs/`, `scripts/`, the Prisma schema/seed and the root config files come from `terra-agent/`; schema and seed were byte-identical to the previous app, so `prisma/dev.db` carried over untouched. `terra-agent/` stays in the repo as the upstream copy.
 
-The import audit in `terra-agent/AUDIT.md` flags four high and one moderate dependency advisories (`effect`/`deepmerge-ts` via Prisma tooling, `csv-parse` < 7.0.2 in intake CSV parsing) and a 3.5 MB brand logo. Treat those as follow-ups before any deployment.
+One fix on adoption: Orbitron renders zero as a slashed square that reads as a checkbox at stat size, so `Stat` values now use IBM Plex Mono digits with tabular numerals (`src/components/ui/primitives.tsx`). The pre-swap state is tagged `pre-terra-app`.
+
+Verified after the swap: tsc clean, vitest 69/69 (13 files), `next build --webpack` OK, smoke 12/12, and the dev server renders the Terra command center.
+
+## MCP connector for Muse — 2026-12-04 19:23
+
+Added a Model Context Protocol server at `POST /api/mcp` (session-based Streamable HTTP, `src/app/api/mcp/route.ts`, tools in `src/features/mcp/server.ts`). Auth is a constant-time bearer check against `MCP_API_TOKEN` in `.env`; unconfigured returns 503, bad tokens 401, 240 requests per minute per IP, 20 sessions, 30-minute TTL.
+
+Tools: `list_leads`, `get_lead`, `create_lead`, `advance_lead_stage`, `add_evidence`, `import_leads`, `list_import_batches`, `list_agents`. All mutations call the existing services, so transition rules, evidence rules and the outreach/price approval gates still block. The actor recorded is `Muse (MCP)`.
+
+Debug note: a stateless transport answers initialize but leaves `tools/list` hanging, so the route keeps one transport per session. The first dev server left running from an earlier turn had broken stdio (EPIPE on route compile) and had to be killed (PID 25388) before MCP requests would complete. `scripts/mcp-smoke.ts` drives the official SDK client: it lists 8 tools and reads the sample lead.
+
+Muse connector registered in Manus as `shadow-solutions-os` (uid 5900b0f1-e6fd-46fb-abe6-925791c87ca2, mcp/http form, `http://localhost:3010/api/mcp`, bearer header). It needs the app running on port 3010; a Manus gateway that cannot reach the host's localhost will not connect, so remote use needs a tunnel or deployment first.

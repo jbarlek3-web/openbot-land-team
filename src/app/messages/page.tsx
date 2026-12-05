@@ -13,6 +13,8 @@ import { VoiceSession } from "@/components/voice/VoiceSession";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Messages" };
 
+const threadDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+
 function preview(text: string): string {
   const flat = text.replaceAll("\n", " ").trim();
   return flat.length > 90 ? `${flat.slice(0, 90)}…` : flat;
@@ -31,8 +33,8 @@ function threadLabel(thread: { kind: string; title: string; agent: { number: num
 function MessageBubble({ message }: { message: MessageView }) {
   const fromOperator = message.authorType === "user";
   return (
-    <div className={cn("max-w-[88%] rounded-lg border px-3.5 py-2.5", fromOperator ? "ml-auto border-forest-800 bg-forest-800 text-paper" : "border-line bg-white")}>
-      <div className={cn("flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-wider", fromOperator ? "text-forest-200" : "text-ink-faint")}>
+    <div className={cn("max-w-[88%] rounded-lg border px-3.5 py-2.5", fromOperator ? "ml-auto border-forest-800 bg-forest-800 text-paper" : "border-line bg-panel")}>
+      <div className={cn("flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-wider", fromOperator ? "text-paper" : "text-ink-faint")}>
         <span>{message.authorName}</span>
         <span>·</span>
         <span>{formatDateTime(message.createdAt)}</span>
@@ -74,8 +76,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
         description="One standing thread per bot, plus threads opened from a lead or deal. Agent replies here are scripted from each bot's playbook and labeled Scripted until a live model is connected. Every send is audit-logged; message bodies are not copied into the audit detail."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
-        <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
           <Card title="Threads" eyebrow={`${threads.length} open`} bodyClassName="p-0">
             {threads.length === 0 ? (
               <p className="px-4 py-6 text-sm text-ink-faint">No threads yet. Open one with a bot below.</p>
@@ -88,10 +90,10 @@ export default async function MessagesPage({ searchParams }: { searchParams: Sea
                       className={cn("block px-4 py-3 transition-colors hover:bg-parchment/50", selected?.id === thread.id && "bg-forest-50")}
                     >
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-[13px] font-medium text-ink">
+                        <span title={threadLabel(thread)} className="truncate text-[13px] font-medium text-ink">
                           {threadLabel(thread)}
                         </span>
-                        <span className="shrink-0 font-mono text-[10px] text-ink-faint">{formatDateTime(thread.updatedAt)}</span>
+                        <span className="shrink-0 font-mono text-[10px] text-ink-faint">{threadDate.format(new Date(thread.updatedAt))}</span>
                       </div>
                       <div className="mt-0.5 truncate text-[11px] text-ink-faint">
                         {thread.lastMessage ? `${thread.lastMessage.authorName}: ${preview(thread.lastMessage.body)}` : "No messages yet"}

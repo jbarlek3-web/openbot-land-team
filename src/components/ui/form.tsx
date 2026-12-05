@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export const inputClass =
-  "w-full rounded-md border border-line-strong bg-white/80 px-3 py-2 text-sm text-ink shadow-[inset_0_1px_0_rgba(28,36,29,0.03)] placeholder:text-ink-faint/70 focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-500/20";
+  "w-full rounded-md border border-line-strong bg-panel/80 px-3 py-2 text-sm text-ink shadow-[inset_0_1px_0_rgba(28,36,29,0.03)] placeholder:text-ink-faint/70 focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-500/20";
 
 export const selectClass =
-  "w-full rounded-md border border-line-strong bg-white/80 px-2.5 py-2 text-sm text-ink focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-500/20";
+  "w-full rounded-md border border-line-strong bg-panel/80 px-2.5 py-2 text-sm text-ink focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-500/20";
 
 export const textareaClass = `${inputClass} min-h-20 resize-y leading-6`;
 
@@ -15,7 +15,7 @@ export const buttonClass =
   "inline-flex items-center justify-center gap-1.5 rounded-md bg-forest-800 px-3.5 py-2 text-[13px] font-medium text-paper transition-colors hover:bg-forest-700 focus:outline-none focus:ring-2 focus:ring-forest-500/30 disabled:opacity-60";
 
 export const secondaryButtonClass =
-  "inline-flex items-center justify-center gap-1.5 rounded-md border border-line-strong bg-white/70 px-3.5 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-white focus:outline-none focus:ring-2 focus:ring-forest-500/20";
+  "inline-flex items-center justify-center gap-1.5 rounded-md border border-line-strong bg-panel/70 px-3.5 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-panel focus:outline-none focus:ring-2 focus:ring-forest-500/20";
 
 export const dangerButtonClass =
   "inline-flex items-center justify-center gap-1.5 rounded-md border border-clay/40 bg-clay/5 px-3.5 py-2 text-[13px] font-medium text-rust transition-colors hover:bg-clay/10 focus:outline-none focus:ring-2 focus:ring-clay/20";

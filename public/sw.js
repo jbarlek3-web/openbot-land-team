@@ -4,7 +4,7 @@
  * CRM pages, /api/* responses and anything that might carry session data are
  * always fetched from the network and never written to a cache.
  */
-const CACHE = "shadow-os-v1";
+const CACHE = "shadow-os-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE = [OFFLINE_URL];
 
@@ -21,7 +21,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("shadow-os-") && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });

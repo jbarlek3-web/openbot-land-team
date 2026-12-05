@@ -44,12 +44,12 @@ const SECTIONS = [
 
 export function Sidebar() {
   return (
-    <aside className="hidden border-r border-line bg-forest-950 text-forest-50 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+    <aside className="hidden border-r border-line bg-forest-950 text-ink lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
       <div className="border-b border-forest-800 px-5 py-6">
         <div className="flex items-center gap-3">
           <Image
             src="/brand/logo.png"
-            alt="Shadow Solutions"
+            alt=""
             width={44}
             height={44}
             className="size-11 shrink-0 rounded-md border border-forest-800 object-contain"
@@ -57,7 +57,7 @@ export function Sidebar() {
           />
           <div>
             <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-ochre-300">Shadow Solutions</div>
-            <div className="mt-1 font-display text-[20px] leading-tight text-paper">Land Sourcing OS</div>
+            <div className="mt-1 font-display text-[20px] leading-tight text-ink">Terra Agent</div>
           </div>
         </div>
         <div className="mt-2 text-[11px] leading-4 text-forest-300">22 agents · parcel-level pipeline · approval gates</div>

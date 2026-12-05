@@ -113,7 +113,7 @@ export function QualificationForm({ leadId, parcelKey, latest }: { leadId: strin
       </p>
       <div className="space-y-4">
         {SCORECARD.map((category) => (
-          <div key={category.key} className="rounded-md border border-line bg-white/40">
+          <div key={category.key} className="rounded-md border border-line bg-panel/40">
             <div className="flex items-center justify-between border-b border-line px-3 py-2">
               <span className="text-[13px] font-medium text-ink">{category.label}</span>
               <span className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">{category.points} pts</span>
@@ -269,7 +269,7 @@ export function OutreachPanel({
       </form>
 
       {approved ? (
-        <form action={recordOutreachAction} className="flex flex-wrap items-end gap-3 rounded-md border border-line bg-white/40 px-3 py-3">
+        <form action={recordOutreachAction} className="flex flex-wrap items-end gap-3 rounded-md border border-line bg-panel/40 px-3 py-3">
           <input type="hidden" name="leadId" value={leadId} />
           <input type="hidden" name="parcelKey" value={parcelKey} />
           <input type="hidden" name="channel" value="letter" />

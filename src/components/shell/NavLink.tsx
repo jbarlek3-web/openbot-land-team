@@ -31,8 +31,8 @@ export function NavLink({
             ? "border-forest-700 bg-forest-800 text-paper"
             : "bg-forest-800 text-paper"
           : compact
-            ? "border-line bg-white/50 text-ink-soft hover:bg-white"
-            : "text-forest-200 hover:bg-forest-900 hover:text-paper",
+            ? "border-line bg-panel/50 text-ink-soft hover:bg-panel"
+            : "text-forest-200 hover:bg-forest-900 hover:text-ink",
       )}
     >
       {icon}
