@@ -16,7 +16,7 @@
       "binding": "DB",
       "database_name": "land-forge",
       // PLACEHOLDER: replace with the id printed by `npx wrangler d1 create land-forge`.
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "b9190264-e93e-43dd-ad3b-f930338d93f4",
       "migrations_dir": "migrations"
     }
   ],
