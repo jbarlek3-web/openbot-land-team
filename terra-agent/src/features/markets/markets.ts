@@ -9,7 +9,7 @@ export interface MarketDefinition {
 
 /**
  * Starting geography from the retained analysis document (doc 12 §1). These are
- * Shadow Solutions working assumptions, not a confirmed Mission Land footprint.
+ * Shadow Solutions working assumptions, not a confirmed client footprint.
  */
 export const MARKET_DEFINITIONS: readonly MarketDefinition[] = [
   {
@@ -130,7 +130,7 @@ export const EXCLUSION_RULES: readonly string[] = [
   "Small 8-to-15-lot suburban tracts facing heavy PennDOT Highway Occupancy Permit upgrades or public sewer pump-station extensions.",
   "No legal or practical access, unresolved authority to convey, unresolved estate or entity control, or title problems that cannot be cured inside the feasibility period.",
   "Floodplain, wetlands, slope, soils, contamination, conservation, agricultural, lease, mineral, or easement constraints that leave no supported yield.",
-  "Any opportunity that would require Shadow Solutions to imply Mission Land affiliation, employment, authorization, or endorsement before an agreement exists.",
+  "Any opportunity that would require Shadow Solutions to imply affiliation, employment, authorization, or endorsement with any prospective client or partner before an agreement exists.",
 ];
 
 export const GREEN_LIGHT_PATTERNS: readonly string[] = [
@@ -142,7 +142,7 @@ export const GREEN_LIGHT_PATTERNS: readonly string[] = [
   "Natural buffers or creeks that can serve as required open space without destroying yield.",
 ];
 
-export const MISSION_LAND_CONFIRMATIONS: readonly string[] = [
+export const CLIENT_CONFIRMATIONS: readonly string[] = [
   "Starting counties and municipalities.",
   "Acreage ranges and yield targets.",
   "Finished-lot ratios, margin or return hurdle.",

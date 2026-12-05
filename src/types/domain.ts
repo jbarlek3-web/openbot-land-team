@@ -175,7 +175,7 @@ export const GATE_DESCRIPTIONS: Record<Gate, string> = {
   spending: "Approve a vendor, scope, budget, reliance and deadline before any order or payment.",
   publishing: "Approve publication of any external material.",
   uploading: "Approve an upload of company or deal information to an external service.",
-  external_representation: "Approve how Shadow Solutions is represented to a third party; never as Mission Land Co.",
+  external_representation: "Approve how Shadow Solutions is represented to a third party; never as another company.",
   model_change: "Approve a written change to buy criteria or the underwriting model, with a version note.",
   export_personal_data: "Approve export of personal contact data with a named purpose.",
 };

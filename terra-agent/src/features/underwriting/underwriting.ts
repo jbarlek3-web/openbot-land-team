@@ -96,7 +96,7 @@ export interface UnderwritingOutputs {
 
 /**
  * Working anchors from the retained analysis document (doc 12). These are Shadow
- * Solutions working assumptions, not Mission Land internal thresholds.
+ * Solutions working assumptions, not confirmed client internal thresholds.
  */
 export const RATIO_ANCHORS: Record<
   Track,

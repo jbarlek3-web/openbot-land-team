@@ -189,4 +189,4 @@ gate; `offer_approved` requires an approved `price_or_terms` gate over the exact
 No LLM chat inside the workspace (no model key, and agents here are workflow roles, not
 chatbots); no live scraping of county sites; no auth/multi-tenant layer (single-operator
 local system — documented before any team deployment); no fabricated buyers, prices, or
-Mission Land commitments.
+client commitments.

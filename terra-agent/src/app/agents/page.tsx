@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { agentArtworkSrc } from "@/features/agents/agent-artwork";
 import { agentQueueCounts, listAgents } from "@/features/agents/agents.service";
 import { DIVISION_LABELS, DIVISIONS, type Division } from "@/types/domain";
 import { PageHeader, Card, Chip } from "@/components/ui/primitives";
@@ -29,7 +31,11 @@ export default async function AgentsPage() {
               </div>
               <div className="grid gap-3 md:grid-cols-2">
                 {members.map((agent) => (
-                  <Link key={agent.slug} href={`/agents/${agent.slug}`} className="card group p-4 transition-colors hover:border-forest-300 hover:bg-panel">
+                  <Link key={agent.slug} href={`/agents/${agent.slug}`} className="card group overflow-hidden transition-colors hover:border-forest-300 hover:bg-panel">
+                    <div className="relative h-28 w-full">
+                      <Image src={agentArtworkSrc(agent.number)} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+                    </div>
+                    <div className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">Agent {agent.number}</div>
@@ -42,6 +48,7 @@ export default async function AgentsPage() {
                     </div>
                     <p className="mt-2 line-clamp-3 text-[13px] leading-6 text-ink-soft">{agent.mission}</p>
                     <div className="mt-3 border-t border-line pt-2 text-[11px] text-ink-faint">Reports to {agent.reportsTo}</div>
+                    </div>
                   </Link>
                 ))}
               </div>
@@ -52,8 +59,8 @@ export default async function AgentsPage() {
 
       <Card className="mt-8" eyebrow="Boundary" title="What agents never do without J. Barlek">
         <p className="text-[13px] leading-6 text-ink-soft">
-          No owner, broker or Mission Land contact; no price or terms quoted; no signature, deposit or spend; no publication or upload; and no
-          claim of Mission Land affiliation. Each of those actions has a gate with an exact scope and an expiry.
+          No owner or broker contact; no price or terms quoted; no signature, deposit or spend; no publication or upload; and no
+          claim of client affiliation. Each of those actions has a gate with an exact scope and an expiry.
         </p>
       </Card>
     </div>

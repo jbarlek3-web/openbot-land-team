@@ -28,7 +28,7 @@ export default async function CommandPage({ searchParams }: { searchParams: Sear
         description={
           <>
             One operating picture for the Central Pennsylvania pipeline. Counts cover live and sample records together; sample records can
-            never be contacted. Working assumptions are labelled, never presented as Mission Land commitments.
+            never be contacted. Working assumptions are labelled, never presented as client commitments.
           </>
         }
         actions={

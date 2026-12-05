@@ -37,7 +37,7 @@ async function main(): Promise<void> {
     "",
     "Drop `catalog/*.yaml` into an OpenBot deployment's bot catalog and `skills/` into its skills directory (OpenBot reads Claude Agent Skills from `<skills>/<slug>/SKILL.md`).",
     "",
-    "These bots draft and analyse. They never contact an owner, broker or Mission Land Co., never quote a price, never sign or spend, and never present Shadow Solutions as Mission Land Company without J. Barlek's approval of the exact action.",
+    "These bots draft and analyse. They never contact an owner or broker, never quote a price, never sign or spend, and never present Shadow Solutions as another company without J. Barlek's approval of the exact action.",
     "",
     "| # | Bot | Division | Skills in pack | Playbook |",
     "| --- | --- | --- | --- | --- |",

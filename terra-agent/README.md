@@ -2,7 +2,7 @@
 
 Internal operating system for Shadow Solutions, J. Barlek's independent Central Pennsylvania land sourcing company. It turns the company manual into software: 22 agents with playbooks, a parcel-level pipeline, a residual land model with evidence labels, and human approval gates that refuse any external action without J. Barlek's decision on the exact scope.
 
-The system never presents Shadow Solutions as Mission Land Company, never fabricates deals, contacts, revenue or commitments, and keeps every unverified fact labelled `unverified`.
+The system never presents Shadow Solutions as another company, never fabricates deals, contacts, revenue or commitments, and keeps every unverified fact labelled `unverified`.
 
 ## Repository map
 

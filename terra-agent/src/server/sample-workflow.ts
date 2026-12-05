@@ -162,7 +162,7 @@ export async function runSampleWorkflow(actor = "J. Barlek"): Promise<SampleWork
       status: "open",
       linkedType: "parcel",
       linkedId: underwriting.parcelId,
-      notes: "Sample workflow handoff. No owner, broker or Mission Land contact occurred.",
+      notes: "Sample workflow handoff. No owner or broker contact occurred.",
       recordClass: "sample",
     },
   });

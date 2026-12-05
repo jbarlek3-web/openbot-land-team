@@ -90,10 +90,7 @@ export const AGENTS: readonly AgentDefinition[] = [
       "Own the land pipeline and every deal in it: source parcels against approved criteria, run approved owner and broker conversations, underwrite each deal with sourced inputs, and carry the approved deal to closing while the Feasibility Manager runs the post-contract review.",
     playbookFile: "03-land-acquisition-manager.md",
     skills: [
-      "nvr-land-acquisition-manager",
-      "hovnanian-land-acquisition-manager",
       "drb-land-acquisition-analyst",
-      "truehold-land-acquisition",
       "autonomous-parcel-sourcing",
       "prop-finder",
       "property-lookup",

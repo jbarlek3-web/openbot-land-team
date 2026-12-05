@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="flex items-center justify-between gap-4 px-5 py-3 lg:px-10">
                 <div className="flex items-baseline gap-3">
                   <span className="eyebrow hidden sm:inline">Central Pennsylvania</span>
-                  <span className="hidden text-xs text-ink-faint sm:inline">Working assumption — not a confirmed Mission Land footprint</span>
+                  <span className="hidden text-xs text-ink-faint sm:inline">Working assumption — not a confirmed client footprint</span>
                   <span className="whitespace-nowrap font-display text-lg text-ink lg:hidden">Terra Agent</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </header>
             <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 py-8 lg:px-10 lg:py-10">{children}</main>
             <footer className="border-t border-line px-5 py-5 text-xs text-ink-faint lg:px-10">
-              Shadow Solutions is an independent land sourcing company and is never presented as Mission Land Company. Every external action requires J. Barlek&apos;s approval of the exact action.
+              Shadow Solutions is an independent land sourcing company and is never presented as another company. Every external action requires J. Barlek&apos;s approval of the exact action.
             </footer>
           </div>
         </div>

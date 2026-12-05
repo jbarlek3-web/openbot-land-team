@@ -2,7 +2,7 @@ import {
   EXCLUSION_RULES,
   GREEN_LIGHT_PATTERNS,
   MARKET_DEFINITIONS,
-  MISSION_LAND_CONFIRMATIONS,
+  CLIENT_CONFIRMATIONS,
   TRACK_PROFILES,
 } from "@/features/markets/markets";
 import { TRACK_LABELS } from "@/types/domain";
@@ -16,7 +16,7 @@ export default function MarketsPage() {
       <PageHeader
         eyebrow="Geography and criteria"
         title="Markets"
-        description="Starting counties and working criteria from the retained analysis. These are Shadow Solutions assumptions, not a confirmed Mission Land footprint; every item marked unverified stays unverified until a named source confirms it."
+        description="Starting counties and working criteria from the retained analysis. These are Shadow Solutions assumptions, not a confirmed client footprint; every item marked unverified stays unverified until a named source confirms it."
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -85,12 +85,12 @@ export default function MarketsPage() {
             ))}
           </ul>
         </Card>
-        <Card eyebrow="Not confirmed" title="Mission Land questions">
+        <Card eyebrow="Not confirmed" title="Client questions">
           <p className="mb-3 text-[12px] leading-5 text-ink-soft">
-            Nothing on this page is a Mission Land commitment. These items need confirmation before any deal is presented as aligned.
+            Nothing on this page is a client commitment. These items need confirmation before any deal is presented as aligned.
           </p>
           <ul className="space-y-1.5">
-            {MISSION_LAND_CONFIRMATIONS.map((item) => (
+            {CLIENT_CONFIRMATIONS.map((item) => (
               <li key={item} className="flex gap-2 text-[12px] leading-5 text-ink-soft">
                 <Chip tone="border-ochre-300 bg-ochre-50 text-ochre-700">Open</Chip>
                 <span>{item}</span>

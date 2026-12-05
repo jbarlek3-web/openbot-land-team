@@ -127,13 +127,13 @@ async function main() {
     update: { value: "Shadow Solutions" },
   });
   await db.appSetting.upsert({
-    where: { key: "mission_land_relationship" },
+    where: { key: "client_relationship" },
     create: {
-      key: "mission_land_relationship",
-      value: "Mission Land Co. is a prospective client or partner. Shadow Solutions is independent and claims no affiliation.",
+      key: "client_relationship",
+      value: "Shadow Solutions is independent and claims no affiliation with any prospective client or partner.",
     },
     update: {
-      value: "Mission Land Co. is a prospective client or partner. Shadow Solutions is independent and claims no affiliation.",
+      value: "Shadow Solutions is independent and claims no affiliation with any prospective client or partner.",
     },
   });
 
