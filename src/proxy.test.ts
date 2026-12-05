@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -9,6 +10,8 @@ function request(url: string, headers: Record<string, string>): NextRequest {
 
 afterEach(() => {
   delete process.env.PUBLIC_UI_HOSTS;
+  delete process.env.OPERATOR_USERNAME;
+  delete process.env.OPERATOR_PASSWORD_SHA256;
 });
 
 describe("proxy public-host gate", () => {
@@ -57,11 +60,39 @@ describe("proxy public-host gate", () => {
     expect(isLocalHost("example.com")).toBe(false);
   });
 
-  it("serves a host listed in PUBLIC_UI_HOSTS", () => {
+  it("fails closed on a public host without operator credentials configured", () => {
     process.env.PUBLIC_UI_HOSTS = "app.example.com, other.example.com";
     const response = proxy(
       request("https://app.example.com/", { host: "app.example.com" }),
     );
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(503);
+  });
+
+  it("requires operator Basic authentication on a public host", () => {
+    process.env.PUBLIC_UI_HOSTS = "app.example.com";
+    process.env.OPERATOR_USERNAME = "operator";
+    process.env.OPERATOR_PASSWORD_SHA256 = createHash("sha256")
+      .update("correct horse")
+      .digest("hex");
+
+    expect(
+      proxy(request("https://app.example.com/", { host: "app.example.com" })).status,
+    ).toBe(401);
+    expect(
+      proxy(
+        request("https://app.example.com/", {
+          host: "app.example.com",
+          authorization: `Basic ${Buffer.from("operator:wrong").toString("base64")}`,
+        }),
+      ).status,
+    ).toBe(401);
+    expect(
+      proxy(
+        request("https://app.example.com/", {
+          host: "app.example.com",
+          authorization: `Basic ${Buffer.from("operator:correct horse").toString("base64")}`,
+        }),
+      ).status,
+    ).toBe(200);
   });
 });
