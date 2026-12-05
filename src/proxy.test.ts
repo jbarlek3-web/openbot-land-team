@@ -12,32 +12,35 @@ afterEach(() => {
   delete process.env.PUBLIC_UI_HOSTS;
   delete process.env.OPERATOR_USERNAME;
   delete process.env.OPERATOR_PASSWORD_SHA256;
+  delete process.env.ACCESS_TEAM_DOMAIN;
+  delete process.env.ACCESS_AUD;
+  delete process.env.ACCESS_ALLOWED_EMAILS;
 });
 
 describe("proxy public-host gate", () => {
-  it("hides the UI when the request arrives through any public tunnel", () => {
-    const response = proxy(
+  it("hides the UI when the request arrives through any public tunnel", async () => {
+    const response = await proxy(
       request("http://abc.trycloudflare.com/", { host: "abc.trycloudflare.com" }),
     );
     expect(response.status).toBe(404);
   });
 
-  it("hides nested pages and assets through a tunnel", () => {
-    const response = proxy(
+  it("hides nested pages and assets through a tunnel", async () => {
+    const response = await proxy(
       request("http://abc.lhr.life/pipeline", { host: "abc.lhr.life" }),
     );
     expect(response.status).toBe(404);
   });
 
-  it("keeps the MCP endpoint reachable from any host", () => {
-    const response = proxy(
+  it("keeps the MCP endpoint reachable from any host", async () => {
+    const response = await proxy(
       request("http://abc.lhr.life/api/mcp", { host: "abc.lhr.life" }),
     );
     expect(response.status).toBe(200);
   });
 
-  it("trusts the forwarded host header set by a tunnel edge", () => {
-    const response = proxy(
+  it("trusts the forwarded host header set by a tunnel edge", async () => {
+    const response = await proxy(
       request("http://127.0.0.1:3010/", {
         host: "127.0.0.1:3010",
         "x-forwarded-host": "abc.trycloudflare.com",
@@ -46,12 +49,12 @@ describe("proxy public-host gate", () => {
     expect(response.status).toBe(404);
   });
 
-  it("leaves local requests untouched", () => {
-    expect(proxy(request("http://localhost:3010/", { host: "localhost:3010" })).status).toBe(200);
-    expect(proxy(request("http://192.168.1.20:3010/", { host: "192.168.1.20:3010" })).status).toBe(200);
+  it("leaves local requests untouched", async () => {
+    expect((await proxy(request("http://localhost:3010/", { host: "localhost:3010" }))).status).toBe(200);
+    expect((await proxy(request("http://192.168.1.20:3010/", { host: "192.168.1.20:3010" }))).status).toBe(200);
   });
 
-  it("recognises loopback and private addresses", () => {
+  it("recognises loopback and private addresses", async () => {
     expect(isLocalHost("127.0.0.1")).toBe(true);
     expect(isLocalHost("[::1]")).toBe(true);
     expect(isLocalHost("10.0.0.16")).toBe(true);
@@ -60,15 +63,15 @@ describe("proxy public-host gate", () => {
     expect(isLocalHost("example.com")).toBe(false);
   });
 
-  it("fails closed on a public host without operator credentials configured", () => {
+  it("fails closed on a public host without operator credentials configured", async () => {
     process.env.PUBLIC_UI_HOSTS = "app.example.com, other.example.com";
-    const response = proxy(
+    const response = await proxy(
       request("https://app.example.com/", { host: "app.example.com" }),
     );
     expect(response.status).toBe(503);
   });
 
-  it("requires operator Basic authentication on a public host", () => {
+  it("requires operator Basic authentication on a public host", async () => {
     process.env.PUBLIC_UI_HOSTS = "app.example.com";
     process.env.OPERATOR_USERNAME = "operator";
     process.env.OPERATOR_PASSWORD_SHA256 = createHash("sha256")
@@ -76,23 +79,49 @@ describe("proxy public-host gate", () => {
       .digest("hex");
 
     expect(
-      proxy(request("https://app.example.com/", { host: "app.example.com" })).status,
+      (await proxy(request("https://app.example.com/", { host: "app.example.com" }))).status,
     ).toBe(401);
     expect(
-      proxy(
+      (await proxy(
         request("https://app.example.com/", {
           host: "app.example.com",
           authorization: `Basic ${Buffer.from("operator:wrong").toString("base64")}`,
         }),
-      ).status,
+      )).status,
     ).toBe(401);
     expect(
-      proxy(
+      (await proxy(
         request("https://app.example.com/", {
           host: "app.example.com",
           authorization: `Basic ${Buffer.from("operator:correct horse").toString("base64")}`,
         }),
-      ).status,
+      )).status,
     ).toBe(200);
+  });
+});
+
+describe("proxy Cloudflare Access gate", () => {
+  it("rejects spoofed Access headers without a verifiable JWT", async () => {
+    process.env.PUBLIC_UI_HOSTS = "app.example.com";
+    process.env.ACCESS_TEAM_DOMAIN = "example.cloudflareaccess.com";
+    process.env.ACCESS_AUD = "test-aud";
+    process.env.ACCESS_ALLOWED_EMAILS = "owner@example.com";
+    const response = await proxy(
+      request("https://app.example.com/", {
+        host: "app.example.com",
+        "cf-access-authenticated-user-email": "owner@example.com",
+        "cf-access-jwt-assertion": "not.a.jwt",
+      }),
+    );
+    expect(response.status).toBe(401);
+  });
+
+  it("does not fail closed as unconfigured when only Access is configured", async () => {
+    process.env.PUBLIC_UI_HOSTS = "app.example.com";
+    process.env.ACCESS_TEAM_DOMAIN = "example.cloudflareaccess.com";
+    process.env.ACCESS_AUD = "test-aud";
+    process.env.ACCESS_ALLOWED_EMAILS = "owner@example.com";
+    const response = await proxy(request("https://app.example.com/", { host: "app.example.com" }));
+    expect(response.status).toBe(401);
   });
 });
