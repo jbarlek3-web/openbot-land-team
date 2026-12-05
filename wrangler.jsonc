@@ -27,7 +27,8 @@
     "PUBLIC_UI_HOSTS": "land-forge.com,www.land-forge.com",
     // Cloudflare Access email gate (src/proxy.ts verifies the Access JWT).
     "ACCESS_TEAM_DOMAIN": "jbarlek3.cloudflareaccess.com",
-    "ACCESS_ALLOWED_EMAILS": "jbarlek3@gmail.com"
+    "ACCESS_ALLOWED_EMAILS": "jbarlek3@gmail.com",
+    "ACCESS_AUD": "7f395517578fd08d8976d4fd76eb81342d2417761c6d32d721b97735147bca4a"
   },
   // Secrets are NOT stored here. Set them with `npx wrangler secret put`:
   //   OPERATOR_USERNAME, OPERATOR_PASSWORD_SHA256, MCP_API_TOKEN,
