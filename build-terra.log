@@ -1,0 +1,42 @@
+▲ Next.js 16.5.0 (webpack)
+- Environments: .env
+✓ Running next.config.ts took 100ms
+- Experiments (use with caution):
+  · cpus: 1
+  · serverActions
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 16.4s
+  Running TypeScript ...
+  Finished TypeScript in 11.5s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/2) ...
+✓ Generating static pages using 1 worker (2/2) in 254ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /agents
+├ ƒ /agents/[slug]
+├ ƒ /api/voice/session
+├ ƒ /approvals
+├ ƒ /audit
+├ ○ /icon.png
+├ ƒ /intake
+├ ƒ /markets
+├ ƒ /messages
+├ ƒ /offline
+├ ƒ /parcels/[parcelKey]
+├ ƒ /pipeline
+├ ƒ /pipeline/new
+├ ƒ /sources
+├ ƒ /underwriting
+├ ƒ /underwriting/[uwId]
+└ ƒ /underwriting/new
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

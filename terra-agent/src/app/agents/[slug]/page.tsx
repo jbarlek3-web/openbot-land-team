@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { agentArtworkSrc } from "@/features/agents/agent-artwork";
 import { getAgentDetail } from "@/features/agents/agents.service";
 import { DIVISION_LABELS, STAGE_LABELS, type Division, type Stage } from "@/types/domain";
 import { formatDate, titleCase } from "@/lib/utils";
@@ -31,6 +33,10 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
           </>
         }
       />
+
+      <div className="relative h-44 w-full overflow-hidden rounded-lg border border-line sm:h-56">
+        <Image src={agentArtworkSrc(agent.number)} alt="" fill priority sizes="100vw" className="object-cover" />
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-5">

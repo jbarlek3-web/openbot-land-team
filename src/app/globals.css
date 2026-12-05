@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+@theme {
+  --color-panel: #1C2B36;
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Orbitron Variable", var(--font-sans);
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-paper: #0A1622;
+  --color-parchment: #162430;
+  --color-line: #384d59;
+  --color-line-strong: #617883;
+  --color-ink: #F2F7F8;
+  --color-ink-soft: #C8D6DF;
+  --color-ink-faint: #9fb4bf;
+
+  --color-forest-50: #143638;
+  --color-forest-100: #c2eee7;
+  --color-forest-200: #addad9;
+  --color-forest-300: #90c3c2;
+  --color-forest-400: #85b8be;
+  --color-forest-500: #00D084;
+  --color-forest-600: #00D084;
+  --color-forest-700: #64ebcd;
+  --color-forest-800: #00E5FF;
+  --color-forest-900: #307076;
+  --color-forest-950: #0A1622;
+
+  --color-ochre-50: #372c21;
+  --color-ochre-100: #efe2c4;
+  --color-ochre-200: #e2c995;
+  --color-ochre-300: #d3ac63;
+  --color-ochre-400: #c2913f;
+  --color-ochre-500: #a8742f;
+  --color-ochre-600: #8f6126;
+  --color-ochre-700: #f7c681;
+  --color-ochre-800: #ffcf8d;
+  --color-ochre-900: #452f18;
+
+  --color-clay: #f49575;
+  --color-rust: #ffb095;
+
+  --shadow-card: 0 1px 0 rgba(28, 36, 29, 0.04), 0 6px 20px -12px rgba(28, 36, 29, 0.25);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-paper text-ink antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 100% -10%, rgba(168, 116, 47, 0.06), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(38, 61, 41, 0.05), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: #e2c995;
+    color: #1c241d;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-faint;
+  }
+
+  .card {
+    /*
+     * From Uiverse.io by dylanharriscameron - https://uiverse.io/dylanharriscameron/stupid-mole-90
+     * MIT License, Copyright (c) dylanharriscameron (Dylan)
+     *
+     * The source's fixed 200x250 card and 150px red blob are expressed as
+     * percentages so the drifting glow scales to fluid app cards. The blob
+     * colour follows the brand via --ss-card-glow. Panel, outline, blur,
+     * radius and the 5s four-corner path keep the source values.
+     */
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 5px;
+    border-radius: 14px;
+    box-shadow: 0 22px 50px -32px rgba(28, 36, 29, 0.55);
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--color-line);
+    opacity: 1;
+    filter: blur(12px);
+    pointer-events: none;
+    animation: none;
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 5px;
+    border-radius: 10px;
+    background: var(--color-panel);
+    backdrop-filter: blur(24px);
+    outline: 1px solid var(--color-line);
+    pointer-events: none;
+  }
+
+  .card > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  @keyframes ss-card-blob {
+    0% {
+      transform: translate(-100%, -100%) translate3d(0, 0, 0);
+    }
+    25% {
+      transform: translate(-100%, -100%) translate3d(100%, 0, 0);
+    }
+    50% {
+      transform: translate(-100%, -100%) translate3d(100%, 100%, 0);
+    }
+    75% {
+      transform: translate(-100%, -100%) translate3d(0, 100%, 0);
+    }
+    100% {
+      transform: translate(-100%, -100%) translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card::before {
+      animation: none;
+    }
+  }
+
+  .rule {
+    @apply border-line;
+  }
+
+  .prose-playbook {
+    @apply text-[15px] leading-7 text-ink-soft;
+  }
+  .prose-playbook h1 {
+    @apply mb-3 mt-8 font-display text-2xl text-ink first:mt-0;
+  }
+  .prose-playbook h2 {
+    @apply mb-2 mt-7 font-display text-xl text-ink;
+  }
+  .prose-playbook h3 {
+    @apply mb-2 mt-5 font-display text-lg text-ink;
+  }
+  .prose-playbook p {
+    @apply my-3;
+  }
+  .prose-playbook ul {
+    @apply my-3 list-disc space-y-1.5 pl-5;
+  }
+  .prose-playbook ol {
+    @apply my-3 list-decimal space-y-1.5 pl-5;
+  }
+  .prose-playbook strong {
+    @apply font-semibold text-ink;
+  }
+  .prose-playbook table {
+    @apply my-4 w-full border-collapse text-sm;
+  }
+  .prose-playbook th {
+    @apply border-b border-line-strong px-3 py-2 text-left font-mono text-[11px] uppercase tracking-wider text-ink-faint;
+  }
+  .prose-playbook td {
+    @apply border-b border-line px-3 py-2 align-top;
+  }
+  .prose-playbook code {
+    @apply rounded bg-parchment px-1.5 py-0.5 font-mono text-[13px] text-ink;
+  }
+  .prose-playbook blockquote {
+    @apply my-4 border-l-2 border-ochre-300 pl-4 italic text-ink-soft;
+  }
+
+  /*
+   * From Uiverse.io by AatreyuShau - https://uiverse.io/AatreyuShau/breezy-turkey-82
+   * MIT License, Copyright (c) AatreyuShau (Rusty)
+   *
+   * Universal backdrop. The two layers keep the source values (opacity, colour,
+   * lighting); the wrapper only scales overall strength so text keeps contrast
+   * on the parchment surface. Tune with --ss-terrain-strength on .ss-terrain.
+   */
+  .ss-terrain {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: var(--ss-terrain-strength, 0.09);
+  }
+
+  .ss-terrain__island {
+    position: absolute;
+    opacity: 0.65;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    background: rgb(52, 65, 73);
+    filter: url(#ss-terrain-octave-1) brightness(20) contrast(1);
+  }
+
+  .ss-terrain__veil {
+    position: absolute;
+    opacity: 0.5;
+    width: 100%;
+    height: 100%;
+    transform: scale(1);
+    background: rgb(52, 65, 73);
+    filter: url(#ss-terrain-octave-2) brightness(20) contrast(1);
+  }
+}

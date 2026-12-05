@@ -16,7 +16,7 @@ export const EVIDENCE_REQUIREMENTS: Record<EvidenceLabel, string> = {
   verified: "Named controlling source, source date and reviewer on file.",
   indicated: "Public GIS, tax, listing or screening layer with source and date; not yet confirmed by the controlling record.",
   inference: "Analyst inference only. Name the reasoning and the evidence it rests on.",
-  working_assumption: "Shadow Solutions working assumption. Not a Mission Land criterion until Mission Land confirms it in writing.",
+  working_assumption: "Shadow Solutions working assumption. Not a confirmed client criterion until the client confirms it in writing.",
   reverse_engineered_estimate: "Modeled from observed prices, costs or benchmarks. Not audited financials.",
   unverified: "Not checked. Cannot set price, yield, budget, schedule or an external promise.",
   stale: "Past its refresh date. Re-pull before reliance.",

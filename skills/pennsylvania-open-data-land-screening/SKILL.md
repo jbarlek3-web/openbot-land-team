@@ -28,16 +28,16 @@ Source log, parcel screen fields, constraint flags, tile manifest, missing-evide
 
 ## Evidence standard
 
-Open data does not prove ownership, title, zoning approval, utility capacity, wetlands delineation, septic suitability, appraisal value, engineering feasibility, or Mission Land approval.
+Open data does not prove ownership, title, zoning approval, utility capacity, wetlands delineation, septic suitability, appraisal value, engineering feasibility, or client approval.
 
 ## Failure modes
 
-Bulk downloading without a manifest, deleting original ZIP files, citing the ArcGIS Hub PASDA link as a dataset, using stale layers without dates, exposing personal-data fields, or implying Mission Land affiliation.
+Bulk downloading without a manifest, deleting original ZIP files, citing the ArcGIS Hub PASDA link as a dataset, using stale layers without dates, exposing personal-data fields, or implying client affiliation.
 
 ## J. Barlek gate
 
-J. Barlek approves external use, outreach batches, price or terms, and any representation to Mission Land Co., owners, or brokers.
+J. Barlek approves external use, outreach batches, price or terms, and any representation to prospective clients, owners, or brokers.
 
 ## Shared controls
 
-Shadow Solutions is independent from Mission Land Co. Mission Land Co. is a prospective client or partner. No cold text first touch. Source and date every material fact. Mark unverified fields unverified.
+Shadow Solutions is an independent land sourcing company. No cold text first touch. Source and date every material fact. Mark unverified fields unverified.
