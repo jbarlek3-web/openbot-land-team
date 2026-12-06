@@ -88,7 +88,9 @@ shares the gated Worker.
 - Proxy: public paths allow GET/HEAD plus POST `/api/visit` only, and refuse any `Next-Action` header so
   owner server actions can't be reached through a public page.
 - Before it works live:
-  1. `npm run db:d1:migrate:remote` (applies 0002 date fix + 0003 visitor tables).
+  1. ✅ Done 2026-12-05 via the Cloudflare connector: 0002 date fix and 0003 visitor tables applied to
+     production D1. Production had no `d1_migrations` tracker (it was built with `d1 execute --file`), so
+     0001–0003 were recorded as applied; `npm run db:d1:migrate:remote` works from 0004 on.
   2. Cloudflare Zero Trust → Access → Applications → add a **Bypass** self-hosted app on `land-forge.com`
      (and `www`) for paths: `visit`, `showcase`, `api/visit`, `assets/*`, `_next/static/*`.
 - Daily email digest: not built (report-page option chosen). Adding one needs an email provider

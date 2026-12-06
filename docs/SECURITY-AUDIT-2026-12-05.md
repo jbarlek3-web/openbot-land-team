@@ -43,8 +43,7 @@ so no shared cache stores gated content.
 `scripts/export-d1-seed.mjs` wrote DateTime values as epoch-ms integers. Prisma's D1 adapter cannot read them
 (P2023), so `/messages` (22 seeded threads) fails with a 500, locally reproduced. Fix: the exporter now writes
 ISO-8601 text, and `migrations/0002_fix_epoch_datetimes.sql` converts existing integer dates in all 49 DateTime
-columns (idempotent). **After merging, run `npm run db:d1:migrate:remote` once** — Workers Builds does not run
-migrations.
+columns (idempotent). Applied to production 2026-12-05 (44 thread/message dates + 3 market dates converted; verified 0 remaining).
 
 ### M1 — Medium — Duplicate `terra-agent/` tree has no auth gate
 `terra-agent/` is a full copy of the app that has already drifted: it has no `src/proxy.ts`, no MCP feature,
