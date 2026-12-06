@@ -623,3 +623,43 @@ model Sequence {
   key   String @id
   value Int    @default(0)
 }
+
+// --- Public showcase visitors -------------------------------------------------
+// People who enter an email at /visit to see the read-only office showcase.
+// Emails are self-reported (not verified). No IP address is stored.
+
+model Visitor {
+  id          String           @id @default(cuid())
+  email       String           @unique // lower-cased, trimmed
+  firstSeenAt DateTime         @default(now())
+  lastSeenAt  DateTime         @default(now())
+  sessions    VisitorSession[]
+  events      VisitEvent[]
+}
+
+/// One sign-in at /visit. The browser holds a random token; only its SHA-256 is stored.
+model VisitorSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  visitorId String
+  visitor   Visitor  @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  country   String? // Cloudflare cf-ipcountry, two letters
+  userAgent String? // truncated
+
+  @@index([visitorId])
+}
+
+/// One page view (or the sign-in itself) by a visitor.
+model VisitEvent {
+  id        String   @id @default(cuid())
+  visitorId String
+  visitor   Visitor  @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  at        DateTime @default(now())
+  kind      String // signin | view
+  path      String
+
+  @@index([at])
+  @@index([visitorId, at])
+}

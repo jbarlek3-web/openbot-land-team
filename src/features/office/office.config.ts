@@ -11,7 +11,7 @@ import type { OfficeStatus } from "./office.status";
  * cached as immutable; replacing the model means a new file name here.
  */
 export const OFFICE_MODEL = {
-  url: "/office/office-web-f9523c41.glb",
+  url: "/assets/office/office-web-f9523c41.glb",
   sha256: "f9523c417deca0a52221a73e354f368eb20d15809c7c07f1cdccfbab8e030bbf",
   /** Used for the progress bar when the response has no Content-Length. */
   bytes: 6_769_360,
@@ -19,7 +19,7 @@ export const OFFICE_MODEL = {
   agentCount: 22,
 } as const;
 
-export const OFFICE_GREETING_AUDIO = "/office/welcome-agent22.mp3";
+export const OFFICE_GREETING_AUDIO = "/assets/office/welcome-agent22.mp3";
 
 export const OFFICE_CAMERA = {
   fov: 42,

@@ -23,7 +23,7 @@ Breaking it silently breaks robot picking, status discs and animation.
 2. Compress: `npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp`
    (pin the gltf-transform version you use and note it in the PR). Do not use Draco — the app
    registers the Meshopt decoder only.
-3. Hash and name: `sha256sum out.glb`, name it `office-web-<first8>.glb`, put it in `public/office/`,
+3. Hash and name: `sha256sum out.glb`, name it `office-web-<first8>.glb`, put it in `public/assets/office/`,
    delete the old one, and update `OFFICE_MODEL.url`, `sha256`, `bytes` in
    `src/features/office/office.config.ts` (a unit test checks url ↔ sha prefix).
 

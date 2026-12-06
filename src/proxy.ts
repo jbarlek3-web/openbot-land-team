@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { isPublicPath, VISIT_ENDPOINT } from "@/features/visitors/visitors.rules";
 
 /**
  * This app is single-operator. Local requests are trusted. Public tunnel
@@ -188,7 +189,29 @@ export async function accessAuthorized(request: NextRequest): Promise<boolean> {
   }
 }
 
+/**
+ * Public visitor paths (/visit, /showcase, /api/visit and their static
+ * assets) skip the owner gate, but only for page loads plus the one visit
+ * form POST. Next.js server actions can be invoked through ANY page, so a
+ * request carrying a Next-Action header on a public path is refused —
+ * otherwise a public page would expose every owner action.
+ */
+function publicPathResponse(request: NextRequest): NextResponse {
+  if (request.headers.has("next-action")) {
+    return new NextResponse("Forbidden", { status: 403, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+  const method = request.method.toUpperCase();
+  const { pathname } = request.nextUrl;
+  if (method === "GET" || method === "HEAD") return NextResponse.next();
+  if (method === "POST" && pathname === VISIT_ENDPOINT) return NextResponse.next();
+  return new NextResponse("Method not allowed", {
+    status: 405,
+    headers: { "content-type": "text/plain; charset=utf-8", allow: pathname === VISIT_ENDPOINT ? "POST" : "GET, HEAD" },
+  });
+}
+
 export async function proxy(request: NextRequest) {
+  if (isPublicPath(request.nextUrl.pathname)) return publicPathResponse(request);
   const host = effectiveHost(request);
   if ((localTrustEnabled() && isLocalHost(host)) || request.nextUrl.pathname === "/api/mcp") {
     return NextResponse.next();

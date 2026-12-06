@@ -17,7 +17,7 @@ not ship without this, because static assets bypass the app's proxy.
 | Scene contract (node names, clip count, hashed asset, camera) | `src/features/office/office.config.ts` (+ tests) |
 | three.js scene, lazy-loaded, progress + retry, WebGL fallback, tab-hidden pause, full disposal | `features/office/components/OfficeScene.tsx` |
 | Roster, search, selection card with live queue count + link to agent record, greeting audio, pause | `features/office/components/OfficeWorkspace.tsx` |
-| Assets: `public/office/office-web-f9523c41.glb` (6.8 MB, sha-named), `welcome-agent22.mp3` | `public/_headers` sets private immutable caching |
+| Assets: `public/assets/office/office-web-f9523c41.glb` (6.8 MB, sha-named), `welcome-agent22.mp3` | `public/_headers` sets private immutable caching |
 | CSP: `'wasm-unsafe-eval'` (Meshopt), `blob:` in connect-src (GLB textures) | `next.config.ts` |
 
 Data flow: server page reads `listAgents()` + `agentQueueCounts()` (D1) → passes only number/slug/name/division/queue
@@ -77,3 +77,19 @@ shares the gated Worker.
 2. `npm run preview:cf` and open `/office`: model loads, walkers move, sign readable, zero console errors.
 3. Merge to `main` → Workers Builds deploys. Verify behind Access on desktop + phone.
 4. `curl -I https://land-forge.jbarlek3.workers.dev/` must not return the app.
+
+## Visitor showcase (2026-12-05) ✅ code / ⏳ two Cloudflare steps
+- `/visit` — public email gate (typed email + consent, honeypot, 5 tries per 10 min, same-origin POST to
+  `/api/visit`). Sets an HttpOnly 30-day cookie; only the token's SHA-256 is stored. No IP stored.
+- `/showcase` — read-only office with catalog roles only (no records, queues, approvals or app links).
+  Every load is logged.
+- `/visitors` (owner) — visitors per Eastern-time day, new vs returning, sign-ins, views; CSV at
+  `/visitors/export?days=N`.
+- Proxy: public paths allow GET/HEAD plus POST `/api/visit` only, and refuse any `Next-Action` header so
+  owner server actions can't be reached through a public page.
+- Before it works live:
+  1. `npm run db:d1:migrate:remote` (applies 0002 date fix + 0003 visitor tables).
+  2. Cloudflare Zero Trust → Access → Applications → add a **Bypass** self-hosted app on `land-forge.com`
+     (and `www`) for paths: `visit`, `showcase`, `api/visit`, `assets/*`, `_next/static/*`.
+- Daily email digest: not built (report-page option chosen). Adding one needs an email provider
+  (e.g. Resend) and a Workers cron trigger.

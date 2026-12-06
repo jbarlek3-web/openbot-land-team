@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { isLocalHost, proxy } from "./proxy";
 
-function request(url: string, headers: Record<string, string>): NextRequest {
-  return new NextRequest(new URL(url), { headers });
+function request(url: string, headers: Record<string, string>, method = "GET"): NextRequest {
+  return new NextRequest(new URL(url), { headers, method });
 }
 
 afterEach(() => {
@@ -130,6 +130,44 @@ describe("proxy forwarded-host spoofing", () => {
     process.env.DISABLE_LOCAL_TRUST = "1";
     const response = await proxy(request("http://localhost:3010/", { host: "localhost:3010" }));
     expect(response.status).toBe(404);
+  });
+});
+
+describe("proxy public visitor paths", () => {
+  const gated = () => {
+    process.env.PUBLIC_UI_HOSTS = "app.example.com";
+    process.env.ACCESS_TEAM_DOMAIN = "example.cloudflareaccess.com";
+    process.env.ACCESS_AUD = "test-aud";
+    process.env.ACCESS_ALLOWED_EMAILS = "owner@example.com";
+  };
+
+  it("serves /visit, /showcase and their assets without the owner gate", async () => {
+    gated();
+    for (const path of ["/visit", "/showcase", "/assets/office/office-web-f9523c41.glb", "/_next/static/chunks/app.js"]) {
+      expect((await proxy(request(`https://app.example.com${path}`, { host: "app.example.com" }))).status).toBe(200);
+    }
+  });
+
+  it("accepts the visit form POST only at /api/visit", async () => {
+    gated();
+    expect((await proxy(request("https://app.example.com/api/visit", { host: "app.example.com" }, "POST"))).status).toBe(200);
+    expect((await proxy(request("https://app.example.com/showcase", { host: "app.example.com" }, "POST"))).status).toBe(405);
+    expect((await proxy(request("https://app.example.com/api/visit", { host: "app.example.com" }, "DELETE"))).status).toBe(405);
+  });
+
+  it("refuses server actions smuggled through a public page", async () => {
+    gated();
+    const smuggled = request("https://app.example.com/visit", { host: "app.example.com", "next-action": "abc123" }, "POST");
+    expect((await proxy(smuggled)).status).toBe(403);
+    const viaGet = request("https://app.example.com/showcase", { host: "app.example.com", "next-action": "abc123" });
+    expect((await proxy(viaGet)).status).toBe(403);
+  });
+
+  it("keeps the owner gate on everything else, including look-alike paths", async () => {
+    gated();
+    for (const path of ["/visitors", "/office", "/showcase/", "/visit/x", "/assets", "/api/visit/x", "/pipeline"]) {
+      expect((await proxy(request(`https://app.example.com${path}`, { host: "app.example.com" }))).status).toBe(401);
+    }
   });
 });
 

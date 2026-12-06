@@ -2,9 +2,9 @@
 # Office assets sit behind Cloudflare Access, so they are cacheable only by
 # the signed-in browser (private), never by a shared cache. The GLB name
 # carries its sha256 prefix, so it can be immutable.
-/office/*.glb
+/assets/office/*.glb
   Cache-Control: private, max-age=31536000, immutable
   X-Content-Type-Options: nosniff
-/office/*.mp3
+/assets/office/*.mp3
   Cache-Control: private, max-age=604800
   X-Content-Type-Options: nosniff

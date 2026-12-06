@@ -4,6 +4,7 @@ import {
   Building2,
   Calculator,
   Database,
+  Eye,
   Gauge,
   Map,
   MessageSquare,
@@ -29,6 +30,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TopNav } from "@astryxdesign/core/TopNav";
 import { VStack } from "@astryxdesign/core/VStack";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
+import { isPublicPath } from "@/features/visitors/visitors.rules";
 import { useColorMode } from "./Providers";
 
 const SECTIONS = [
@@ -55,6 +57,7 @@ const SECTIONS = [
     title: "Records",
     items: [
       { href: "/intake", label: "Intake", icon: Upload },
+      { href: "/visitors", label: "Visitors", icon: Eye },
       { href: "/audit", label: "Audit log", icon: ScrollText },
     ],
   },
@@ -92,6 +95,20 @@ function ColorModeButton() {
  */
 export function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+
+  // Public visitor pages get a bare frame: no app navigation, no owner context.
+  if (isPublicPath(pathname)) {
+    return (
+      <AppShell
+        topNav={<TopNav label="Shadow Solutions" startContent={<Text weight="semibold">Shadow Solutions</Text>} endContent={<ColorModeButton />} />}
+        contentPadding={6}
+        variant="elevated"
+        mobileNav={false}
+      >
+        {children}
+      </AppShell>
+    );
+  }
 
   const sideNav = (
     <SideNav
