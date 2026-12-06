@@ -13,8 +13,12 @@ initOpenNextCloudflareForDev();
  */
 
 // React fast refresh needs eval in development; production keeps script-src strict.
+// 'wasm-unsafe-eval' lets the /office Meshopt decoder compile its WebAssembly;
+// it does not allow JavaScript eval.
 const scriptSrc =
-  process.env.NODE_ENV === "production" ? "script-src 'self' 'unsafe-inline'" : "script-src 'self' 'unsafe-inline' 'unsafe-eval'";
+  process.env.NODE_ENV === "production"
+    ? "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'"
+    : "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -23,7 +27,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   // Grok Voice WebSocket + client-secret token exchange (Phase 3).
-  "connect-src 'self' https://api.x.ai wss://api.x.ai",
+  // blob: lets GLTFLoader decode the office model's embedded textures.
+  "connect-src 'self' blob: https://api.x.ai wss://api.x.ai",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "object-src 'none'",

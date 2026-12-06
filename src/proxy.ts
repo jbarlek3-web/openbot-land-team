@@ -17,14 +17,39 @@ import { NextResponse, type NextRequest } from "next/server";
 const LOCAL_HOST =
   /^(localhost|127(?:\.\d{1,3}){3}|\[::1\]|::1|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})$/;
 
-function hostFrom(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-host");
-  const raw = (forwarded ?? request.headers.get("host") ?? "").trim().toLowerCase();
+function normalizeHost(value: string | null | undefined): string {
+  // A forwarded header may carry a comma-separated chain; the first hop is the client-facing host.
+  const raw = (value ?? "").split(",")[0]?.trim().toLowerCase() ?? "";
   if (raw.startsWith("[")) {
     const end = raw.indexOf("]");
     return end === -1 ? raw : raw.slice(0, end + 1);
   }
   return raw.replace(/:\d+$/, "");
+}
+
+/**
+ * The host a request is judged by.
+ *
+ * X-Forwarded-Host is client-controlled. It is only honoured when the direct
+ * Host is itself local, which is the shape of a local tunnel (cloudflared /
+ * localhost.run) forwarding to the dev server. A request that reached a public
+ * host directly can never talk its way into local trust by sending
+ * `X-Forwarded-Host: localhost`.
+ */
+export function effectiveHost(request: NextRequest): string {
+  const direct = normalizeHost(request.headers.get("host"));
+  const forwarded = normalizeHost(request.headers.get("x-forwarded-host"));
+  if (forwarded && isLocalHost(direct)) return forwarded;
+  return direct;
+}
+
+/**
+ * Deployed Workers set DISABLE_LOCAL_TRUST=1 (wrangler.jsonc). There is no
+ * legitimate local caller in production, so loopback/private hosts get no
+ * bypass there even if a future routing change lets one through.
+ */
+function localTrustEnabled(): boolean {
+  return (process.env.DISABLE_LOCAL_TRUST ?? "").trim() !== "1";
 }
 
 export function isLocalHost(host: string): boolean {
@@ -164,8 +189,8 @@ export async function accessAuthorized(request: NextRequest): Promise<boolean> {
 }
 
 export async function proxy(request: NextRequest) {
-  const host = hostFrom(request);
-  if (isLocalHost(host) || request.nextUrl.pathname === "/api/mcp") {
+  const host = effectiveHost(request);
+  if ((localTrustEnabled() && isLocalHost(host)) || request.nextUrl.pathname === "/api/mcp") {
     return NextResponse.next();
   }
   const allowedHosts = (process.env.PUBLIC_UI_HOSTS ?? "")

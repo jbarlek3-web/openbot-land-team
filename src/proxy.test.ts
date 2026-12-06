@@ -15,6 +15,7 @@ afterEach(() => {
   delete process.env.ACCESS_TEAM_DOMAIN;
   delete process.env.ACCESS_AUD;
   delete process.env.ACCESS_ALLOWED_EMAILS;
+  delete process.env.DISABLE_LOCAL_TRUST;
 });
 
 describe("proxy public-host gate", () => {
@@ -97,6 +98,38 @@ describe("proxy public-host gate", () => {
         }),
       )).status,
     ).toBe(200);
+  });
+});
+
+describe("proxy forwarded-host spoofing", () => {
+  it("ignores X-Forwarded-Host: localhost on a public host", async () => {
+    const response = await proxy(
+      request("https://land-forge.example.workers.dev/", {
+        host: "land-forge.example.workers.dev",
+        "x-forwarded-host": "localhost",
+      }),
+    );
+    expect(response.status).toBe(404);
+  });
+
+  it("ignores a private-address forwarded host on a gated public host", async () => {
+    process.env.PUBLIC_UI_HOSTS = "app.example.com";
+    process.env.ACCESS_TEAM_DOMAIN = "example.cloudflareaccess.com";
+    process.env.ACCESS_AUD = "test-aud";
+    process.env.ACCESS_ALLOWED_EMAILS = "owner@example.com";
+    const response = await proxy(
+      request("https://app.example.com/pipeline", {
+        host: "app.example.com",
+        "x-forwarded-host": "127.0.0.1",
+      }),
+    );
+    expect(response.status).toBe(401);
+  });
+
+  it("gives no local bypass when DISABLE_LOCAL_TRUST=1", async () => {
+    process.env.DISABLE_LOCAL_TRUST = "1";
+    const response = await proxy(request("http://localhost:3010/", { host: "localhost:3010" }));
+    expect(response.status).toBe(404);
   });
 });
 

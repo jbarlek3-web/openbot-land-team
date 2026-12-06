@@ -7,6 +7,12 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-05-05",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // SECURITY: the app is gated by Cloudflare Access on land-forge.com only.
+  // The *.workers.dev and preview URLs sit outside that Access app, so they
+  // must stay off or the Worker (and every static asset) is reachable
+  // without the email gate.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -28,7 +34,9 @@
     // Cloudflare Access email gate (src/proxy.ts verifies the Access JWT).
     "ACCESS_TEAM_DOMAIN": "jbarlek3.cloudflareaccess.com",
     "ACCESS_ALLOWED_EMAILS": "jbarlek3@gmail.com",
-    "ACCESS_AUD": "7f395517578fd08d8976d4fd76eb81342d2417761c6d32d721b97735147bca4a"
+    "ACCESS_AUD": "7f395517578fd08d8976d4fd76eb81342d2417761c6d32d721b97735147bca4a",
+    // No loopback/private-host bypass in production (src/proxy.ts).
+    "DISABLE_LOCAL_TRUST": "1"
   },
   // Secrets are NOT stored here. Set them with `npx wrangler secret put`:
   //   OPERATOR_USERNAME, OPERATOR_PASSWORD_SHA256, MCP_API_TOKEN,

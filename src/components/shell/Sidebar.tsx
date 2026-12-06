@@ -1,4 +1,5 @@
 import {
+  Building2,
   Calculator,
   Database,
   Gauge,
@@ -28,6 +29,7 @@ const SECTIONS = [
   {
     label: "Company",
     items: [
+      { href: "/office", label: "Office", icon: Building2 },
       { href: "/agents", label: "Agents", icon: Users },
       { href: "/markets", label: "Markets", icon: Map },
       { href: "/sources", label: "Sources", icon: Database },
