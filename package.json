@@ -2,10 +2,10 @@
   "name": "shadow-solutions-os",
   "version": "0.1.0",
   "private": true,
-  "description": "Shadow Solutions — independent land sourcing operating system",
+  "description": "Shadow Solutions \u2014 independent land sourcing operating system",
   "scripts": {
     "dev": "next dev -p 3010 --webpack",
-    "build": "next build --webpack",
+    "build": "node scripts/decode-office.mjs && next build --webpack",
     "start": "next start -p 3010",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -17,14 +17,15 @@
     "smoke": "tsx scripts/smoke.ts",
     "openbot:export": "tsx scripts/export-openbot-pack.ts",
     "vercel-build": "node scripts/vercel-build.mjs",
-    "build:cf": "opennextjs-cloudflare build",
+    "build:cf": "node scripts/decode-office.mjs && opennextjs-cloudflare build",
     "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "db:d1:migrate:local": "wrangler d1 migrations apply land-forge --local",
     "db:d1:migrate:remote": "wrangler d1 migrations apply land-forge --remote",
     "db:d1:seed:export": "node scripts/export-d1-seed.mjs",
     "db:d1:seed:local": "wrangler d1 execute land-forge --local --file=prisma/d1-seed.sql",
-    "db:d1:seed:remote": "wrangler d1 execute land-forge --remote --file=prisma/d1-seed.sql"
+    "db:d1:seed:remote": "wrangler d1 execute land-forge --remote --file=prisma/d1-seed.sql",
+    "decode:office": "node scripts/decode-office.mjs"
   },
   "dependencies": {
     "@fontsource-variable/orbitron": "^5.3.0",
@@ -43,6 +44,7 @@
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.6.0",
+    "three": "^0.170.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -51,6 +53,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.170.0",
     "prisma": "6.19.3",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.20.0",

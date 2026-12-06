@@ -3,6 +3,7 @@ import {
   Database,
   Gauge,
   Map,
+  Building2,
   MessageSquare,
   ScrollText,
   Stamp,
@@ -28,6 +29,7 @@ const SECTIONS = [
   {
     label: "Company",
     items: [
+      { href: "/office", label: "Office", icon: Building2 },
       { href: "/agents", label: "Agents", icon: Users },
       { href: "/markets", label: "Markets", icon: Map },
       { href: "/sources", label: "Sources", icon: Database },
