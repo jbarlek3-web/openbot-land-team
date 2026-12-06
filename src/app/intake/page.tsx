@@ -3,7 +3,7 @@ import { listBatches } from "@/features/intake/intake.service";
 import { promoteBatchAction, uploadCsvAction } from "@/features/intake/intake.actions";
 import { formatDateTime } from "@/lib/utils";
 import { readParam, type SearchParams } from "@/lib/action-result";
-import { Card, Chip, EmptyState, Notice, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { Card, Chip, EmptyState, Notice, PageHeader, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { Field, SubmitButton, inputClass, selectClass } from "@/components/ui/form";
 
 export const dynamic = "force-dynamic";
@@ -72,21 +72,21 @@ export default async function IntakePage({ searchParams }: { searchParams: Searc
             <EmptyState title="No batches yet" description="Stage a parcels.csv or owners.csv export to see it here before promotion." />
           ) : (
             <Table>
-              <thead>
-                <tr>
+              <THead>
+                <Tr>
                   <Th>Batch</Th>
                   <Th>File</Th>
                   <Th>Rows</Th>
                   <Th>Status</Th>
                   <Th />
-                </tr>
-              </thead>
-              <tbody>
+                </Tr>
+              </THead>
+              <TBody>
                 {batches.map((batch) => {
                   const template = getTemplate(batch.template);
                   const errors = rowErrors(batch.errorsJson);
                   return (
-                    <tr key={batch.id}>
+                    <Tr key={batch.id}>
                       <Td>
                         <div className="text-[12px]">{template?.label ?? batch.template}</div>
                         <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">{formatDateTime(batch.createdAt)}</div>
@@ -111,10 +111,10 @@ export default async function IntakePage({ searchParams }: { searchParams: Searc
                           <span className="text-[11px] text-ink-faint">{promotable.has(batch.template) ? "—" : "Staged only"}</span>
                         )}
                       </Td>
-                    </tr>
+                    </Tr>
                   );
                 })}
-              </tbody>
+              </TBody>
             </Table>
           )}
         </Card>

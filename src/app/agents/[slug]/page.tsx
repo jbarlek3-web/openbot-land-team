@@ -7,7 +7,7 @@ import { agentArtworkSrc } from "@/features/agents/agent-artwork";
 import { getAgentDetail } from "@/features/agents/agents.service";
 import { DIVISION_LABELS, STAGE_LABELS, type Division, type Stage } from "@/types/domain";
 import { formatDate, titleCase } from "@/lib/utils";
-import { Card, Chip, EmptyState, PageHeader, StageChip, Table, Td, Th } from "@/components/ui/primitives";
+import { Card, Chip, EmptyState, PageHeader, StageChip, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { secondaryButtonClass } from "@/components/ui/form";
 
 export const dynamic = "force-dynamic";
@@ -86,16 +86,16 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
               <EmptyState title="Queue empty" description={`Stages: ${stages.map((stage: Stage) => STAGE_LABELS[stage]).join(", ")}.`} />
             ) : (
               <Table>
-                <thead>
-                  <tr>
+                <THead>
+                  <Tr>
                     <Th>Parcel</Th>
                     <Th>Stage</Th>
                     <Th>Score</Th>
-                  </tr>
-                </thead>
-                <tbody>
+                  </Tr>
+                </THead>
+                <TBody>
                   {queue.slice(0, 12).map((lead) => (
-                    <tr key={lead.leadId}>
+                    <Tr key={lead.leadId}>
                       <Td>
                         <Link href={`/parcels/${lead.parcel.parcelKey}`} className="font-mono text-xs text-forest-800 underline decoration-forest-200">
                           {lead.parcel.parcelKey}
@@ -106,9 +106,9 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
                         <StageChip stage={lead.stage as Stage} />
                       </Td>
                       <Td className="text-xs">{lead.qualificationScore ?? "—"}</Td>
-                    </tr>
+                    </Tr>
                   ))}
-                </tbody>
+                </TBody>
               </Table>
             )}
           </Card>

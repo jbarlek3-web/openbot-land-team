@@ -23,7 +23,7 @@ not ship without this, because static assets bypass the app's proxy.
 Data flow: server page reads `listAgents()` + `agentQueueCounts()` (D1) → passes only number/slug/name/division/queue
 to the client → robot `AgentNN` ↔ catalog number NN ↔ `/agents/[slug]`.
 
-## Phase 2 — Make the office reflect live work (next)
+## Phase 2 — Make the office reflect live work ✅ (items 1–4 done; 5 open)
 1. **Status rings from data.** Colour each robot's ring by its queue (idle / has queue / blocked task / awaiting
    approval) using existing `task` and `approval` tables. New service `office.service.ts` → one query, no N+1.
 2. **Approval beacons.** Robots whose next stage is gated show a beacon; clicking opens `/approvals` filtered to that
@@ -43,8 +43,18 @@ to the client → robot `AgentNN` ↔ catalog number NN ↔ `/agents/[slug]`.
 - Port the local MCP pilot tools (`list_office_agents`, `set_robot_status`, …) into `src/features/mcp/server.ts`
   behind the existing bearer token. MCP must never move a lead past a human gate.
 
+## Phase 3b — Whole-app UI on Astryx ✅
+Meta's Astryx design system (MIT, v0.7.19 pinned) now drives the app: AppShell + SideNav + TopNav frame
+(phone drawer built in), neutral theme with dark default and a dark/light/system switch, and every shared
+primitive (PageHeader, Card, Stat, badges, tables, banners, empty states, buttons) rebuilt on Astryx with the
+same props, so all 20 routes moved together. Legacy colour names map onto Astryx tokens in `globals.css`;
+native form inputs stay (server actions read FormData) with token-backed `.ui-*` styling.
+Follow-ups: replace native selects/inputs with Astryx Selector/TextInput page by page; convert the
+remaining hand-built list markup to Astryx List/Item.
+
 ## Phase 4 — Performance & visuals
-- **Exposure pass.** The interior reads bright/blown-out in software rendering. Test on a real GPU; if it holds,
+- **Exposure pass (partly done).** Code now scales the GLB's lights to 25% (`OFFICE_LIGHTING.modelLightScale`); the floor still reads bright, so fix light units and the floor material in Blender with the `lighting` + `office-web-export` skills, then set the scale back to 1.
+- **Was:** The interior reads bright/blown-out in software rendering. Test on a real GPU; if it holds,
   drop the added hemisphere/key light (the GLB already has 9 punctual lights) or set `toneMappingExposure ≈ 0.8`.
 - **Mobile budget.** Offer a "lite" GLB (KTX2 textures, decimated props) for phones; pick by `navigator.deviceMemory`
   / viewport. Cap pixel ratio at 1.5 on mobile.

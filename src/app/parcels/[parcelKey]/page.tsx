@@ -12,7 +12,6 @@ import {
   formatWhen,
 } from "@/features/parcels/components/forms";
 import {
-  APPROVAL_STATUS_TONE,
   AUTHORITY_LABELS,
   PERMISSION_LABELS,
   TRACK_LABELS,
@@ -22,20 +21,7 @@ import {
   type Track,
 } from "@/types/domain";
 import { formatAcres, formatDate, formatDateTime, formatMoney } from "@/lib/utils";
-import {
-  ApprovalStatusChip,
-  Card,
-  Chip,
-  EmptyState,
-  EvidenceChip,
-  KeyValue,
-  Notice,
-  PageHeader,
-  StageChip,
-  Table,
-  Td,
-  Th,
-} from "@/components/ui/primitives";
+import { ApprovalStatusChip, Card, Chip, EmptyState, EvidenceChip, KeyValue, Notice, PageHeader, StageChip, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { buttonClass, secondaryButtonClass } from "@/components/ui/form";
 import { readParam, type SearchParams } from "@/lib/action-result";
 
@@ -124,17 +110,17 @@ export default async function ParcelPage({
               <EmptyState title="No owner recorded" description="Add the legal owner from a named source before scoring authority or contact permission." />
             ) : (
               <Table>
-                <thead>
-                  <tr>
+                <THead>
+                  <Tr>
                     <Th>Legal name</Th>
                     <Th>Type</Th>
                     <Th>Authority</Th>
                     <Th>Permission</Th>
-                  </tr>
-                </thead>
-                <tbody>
+                  </Tr>
+                </THead>
+                <TBody>
                   {parcel.owners.map((owner) => (
-                    <tr key={owner.ownerId}>
+                    <Tr key={owner.ownerId}>
                       <Td>
                         <div className="text-[13px] font-medium">{owner.legalName}</div>
                         <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">{owner.ownerId}</div>
@@ -150,9 +136,9 @@ export default async function ParcelPage({
                           {PERMISSION_LABELS[owner.contactPermissionStatus as PermissionStatus] ?? owner.contactPermissionStatus}
                         </Chip>
                       </Td>
-                    </tr>
+                    </Tr>
                   ))}
-                </tbody>
+                </TBody>
               </Table>
             )}
             <p className="mt-3 text-[11px] leading-4 text-ink-faint">
@@ -210,20 +196,20 @@ export default async function ParcelPage({
               <EmptyState title="No underwriting yet" description="A qualified lead can start a packet. Every input carries an evidence label and the model version is stored with the result." />
             ) : (
               <Table>
-                <thead>
-                  <tr>
+                <THead>
+                  <Tr>
                     <Th>Packet</Th>
                     <Th>Recommendation</Th>
                     <Th>Residual</Th>
                     <Th>Presentation</Th>
                     <Th>Created</Th>
-                  </tr>
-                </thead>
-                <tbody>
+                  </Tr>
+                </THead>
+                <TBody>
                   {parcel.underwritings.map((underwriting) => {
                     const residual = residualOf(underwriting.outputsJson);
                     return (
-                      <tr key={underwriting.uwId}>
+                      <Tr key={underwriting.uwId}>
                         <Td>
                           <Link href={`/underwriting/${underwriting.uwId}`} className="font-mono text-xs text-forest-800 underline decoration-forest-200">
                             {underwriting.uwId}
@@ -237,10 +223,10 @@ export default async function ParcelPage({
                           </Chip>
                         </Td>
                         <Td className="whitespace-nowrap text-xs text-ink-faint">{formatDate(underwriting.createdAt)}</Td>
-                      </tr>
+                      </Tr>
                     );
                   })}
-                </tbody>
+                </TBody>
               </Table>
             )}
           </Card>
@@ -300,9 +286,7 @@ export default async function ParcelPage({
                         {approval.approvalId} · {approval.gate.replaceAll("_", " ")}
                       </div>
                     </div>
-                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] ${APPROVAL_STATUS_TONE[approval.status as keyof typeof APPROVAL_STATUS_TONE] ?? ""}`}>
-                      {approval.status.replaceAll("_", " ")}
-                    </span>
+                    <ApprovalStatusChip status={approval.status} />
                   </li>
                 ))}
               </ul>

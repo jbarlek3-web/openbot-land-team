@@ -4,7 +4,7 @@ import { MARKET_DEFINITIONS } from "@/features/markets/markets";
 import { STAGES, STAGE_LABELS, TRACK_LABELS, TRACKS, type Stage, type Track } from "@/types/domain";
 import { formatAcres, formatDate } from "@/lib/utils";
 import { readParam, type SearchParams } from "@/lib/action-result";
-import { Card, Chip, EmptyState, Notice, PageHeader, StageChip, Table, Td, Th } from "@/components/ui/primitives";
+import { Card, Chip, EmptyState, Notice, PageHeader, StageChip, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { buttonClass, selectClass } from "@/components/ui/form";
 
 export const dynamic = "force-dynamic";
@@ -92,8 +92,8 @@ export default async function PipelinePage({ searchParams }: { searchParams: Sea
         ) : (
           <Card bodyClassName="px-0 py-0">
             <Table>
-              <thead>
-                <tr>
+              <THead>
+                <Tr>
                   <Th>Parcel</Th>
                   <Th>Track</Th>
                   <Th>Stage</Th>
@@ -102,14 +102,14 @@ export default async function PipelinePage({ searchParams }: { searchParams: Sea
                   <Th>Score</Th>
                   <Th>Underwriting</Th>
                   <Th>Updated</Th>
-                </tr>
-              </thead>
-              <tbody>
+                </Tr>
+              </THead>
+              <TBody>
                 {parcels.map((parcel) => {
                   const lead = parcel.leads[0];
                   const underwriting = parcel.underwritings[0];
                   return (
-                    <tr key={parcel.parcelKey} className="hover:bg-panel/50">
+                    <Tr key={parcel.parcelKey}>
                       <Td>
                         <div className="flex flex-wrap items-center gap-2">
                           <Link href={`/parcels/${parcel.parcelKey}`} className="font-mono text-[12px] font-medium text-forest-800 underline decoration-forest-200">
@@ -134,10 +134,10 @@ export default async function PipelinePage({ searchParams }: { searchParams: Sea
                         )}
                       </Td>
                       <Td className="whitespace-nowrap text-xs text-ink-faint">{formatDate(parcel.updatedAt)}</Td>
-                    </tr>
+                    </Tr>
                   );
                 })}
-              </tbody>
+              </TBody>
             </Table>
           </Card>
         )}

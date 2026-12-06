@@ -39,6 +39,13 @@ live, anything in `public/` (including the new 6.8 MB office GLB) is downloadabl
 office assets on this branch ship *with* the fix, and `public/_headers` marks them `Cache-Control: private`
 so no shared cache stores gated content.
 
+### H2 — High (availability) — Seeded dates unreadable; /messages returns 500 (FIXED on this branch, needs one command)
+`scripts/export-d1-seed.mjs` wrote DateTime values as epoch-ms integers. Prisma's D1 adapter cannot read them
+(P2023), so `/messages` (22 seeded threads) fails with a 500, locally reproduced. Fix: the exporter now writes
+ISO-8601 text, and `migrations/0002_fix_epoch_datetimes.sql` converts existing integer dates in all 49 DateTime
+columns (idempotent). **After merging, run `npm run db:d1:migrate:remote` once** — Workers Builds does not run
+migrations.
+
 ### M1 — Medium — Duplicate `terra-agent/` tree has no auth gate
 `terra-agent/` is a full copy of the app that has already drifted: it has no `src/proxy.ts`, no MCP feature,
 and a different `db.ts`. If it is ever built or deployed by mistake it serves with no gate. Recommend deleting it

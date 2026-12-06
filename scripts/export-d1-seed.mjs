@@ -30,7 +30,8 @@ function sqlValue(value) {
   if (typeof value === "boolean") return value ? "1" : "0";
   if (typeof value === "number") return String(value);
   if (typeof value === "bigint") return value.toString();
-  if (value instanceof Date) return String(value.getTime());
+  // Prisma's D1 adapter reads DateTime as ISO-8601 text; epoch integers fail with P2023.
+  if (value instanceof Date) return `'${value.toISOString()}'`;
   if (value instanceof Uint8Array) {
     return `X'${Buffer.from(value).toString("hex")}'`;
   }

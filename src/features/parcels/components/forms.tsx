@@ -15,7 +15,7 @@ import {
   type Track,
 } from "@/types/domain";
 import { formatDate, formatDateTime, titleCase } from "@/lib/utils";
-import { Chip, EvidenceChip, Table, Td, Th } from "@/components/ui/primitives";
+import { Chip, EvidenceChip, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { Field, FormGrid, SubmitButton, inputClass, selectClass, textareaClass } from "@/components/ui/form";
 
 function parseChecklist(json: string): { fatalFlaws: ScreenCheck[]; trackFit: ScreenCheck[] } {
@@ -286,18 +286,18 @@ export function OutreachPanel({
 
       {outreach.length > 0 ? (
         <Table>
-          <thead>
-            <tr>
+          <THead>
+            <Tr>
               <Th>Record</Th>
               <Th>Campaign</Th>
               <Th>Channel</Th>
               <Th>Status</Th>
               <Th>Gate</Th>
-            </tr>
-          </thead>
-          <tbody>
+            </Tr>
+          </THead>
+          <TBody>
             {outreach.map((row) => (
-              <tr key={row.outreachId}>
+              <Tr key={row.outreachId}>
                 <Td className="font-mono text-xs">{row.outreachId}</Td>
                 <Td className="text-xs">
                   {row.campaignId} · {row.copyVersion}
@@ -307,9 +307,9 @@ export function OutreachPanel({
                   <Chip tone={OUTREACH_STATUS_TONE[row.deliveryStatus] ?? OUTREACH_STATUS_TONE.not_sent}>{row.deliveryStatus.replaceAll("_", " ")}</Chip>
                 </Td>
                 <Td className="text-xs text-ink-faint">{row.approvalId ?? "—"}</Td>
-              </tr>
+              </Tr>
             ))}
-          </tbody>
+          </TBody>
         </Table>
       ) : (
         <p className="text-sm text-ink-faint">No outreach records. Request approval before any contact.</p>
@@ -326,18 +326,18 @@ export function EvidenceRows({
   if (rows.length === 0) return <p className="text-sm text-ink-faint">No evidence yet.</p>;
   return (
     <Table>
-      <thead>
-        <tr>
+      <THead>
+        <Tr>
           <Th>Field</Th>
           <Th>Label</Th>
           <Th>Source</Th>
           <Th>Date</Th>
           <Th>Note</Th>
-        </tr>
-      </thead>
-      <tbody>
+        </Tr>
+      </THead>
+      <TBody>
         {rows.map((row) => (
-          <tr key={row.id}>
+          <Tr key={row.id}>
             <Td className="text-xs">{row.field}</Td>
             <Td>
               <EvidenceChip label={row.label} />
@@ -345,9 +345,9 @@ export function EvidenceRows({
             <Td className="max-w-52 truncate text-xs text-ink-soft">{row.sourceName ?? "—"}</Td>
             <Td className="whitespace-nowrap text-xs text-ink-faint">{row.sourceDate ? formatDate(row.sourceDate) : "—"}</Td>
             <Td className="max-w-64 text-xs text-ink-faint">{row.note ?? "—"}</Td>
-          </tr>
+          </Tr>
         ))}
-      </tbody>
+      </TBody>
     </Table>
   );
 }

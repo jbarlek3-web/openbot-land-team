@@ -1,71 +1,61 @@
+/* Layer order is declared in ./layers.css, imported before this file. */
 @import "tailwindcss";
+@import "@astryxdesign/theme-neutral/fonts.css";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "@astryxdesign/theme-neutral/theme.css";
 
-@theme {
-  --color-panel: #1C2B36;
-  --font-sans: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Orbitron Variable", var(--font-sans);
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+/*
+ * Legacy app colour/font names, now pointing at Astryx semantic tokens.
+ * `inline` makes every utility (text-ink, bg-panel, border-line, …) resolve
+ * the Astryx variable at use time, so existing markup follows the Astryx
+ * theme and its light/dark mode without per-class rewrites. None of these
+ * names collide with Astryx tokens (checked against astryx.css/theme.css).
+ */
+@theme inline {
+  --font-sans: var(--font-family-body);
+  --font-display: var(--font-family-heading);
+  --font-mono: var(--font-family-code);
 
-  --color-paper: #0A1622;
-  --color-parchment: #162430;
-  --color-line: #384d59;
-  --color-line-strong: #617883;
-  --color-ink: #F2F7F8;
-  --color-ink-soft: #C8D6DF;
-  --color-ink-faint: #9fb4bf;
+  --color-paper: var(--color-background-body);
+  --color-panel: var(--color-background-surface);
+  --color-parchment: var(--color-background-muted);
+  --color-line: var(--color-border);
+  --color-line-strong: var(--color-border-emphasized);
+  --color-ink: var(--color-text-primary);
+  --color-ink-soft: var(--color-text-secondary);
+  --color-ink-faint: var(--color-text-secondary);
 
-  --color-forest-50: #143638;
-  --color-forest-100: #c2eee7;
-  --color-forest-200: #addad9;
-  --color-forest-300: #90c3c2;
-  --color-forest-400: #85b8be;
-  --color-forest-500: #00D084;
-  --color-forest-600: #00D084;
-  --color-forest-700: #64ebcd;
-  --color-forest-800: #00E5FF;
-  --color-forest-900: #307076;
-  --color-forest-950: #0A1622;
+  --color-forest-50: var(--color-background-muted);
+  --color-forest-100: var(--color-border);
+  --color-forest-200: var(--color-text-secondary);
+  --color-forest-300: var(--color-text-accent);
+  --color-forest-400: var(--color-text-accent);
+  --color-forest-500: var(--color-accent);
+  --color-forest-600: var(--color-accent);
+  --color-forest-700: var(--color-text-accent);
+  --color-forest-800: var(--color-accent);
+  --color-forest-900: var(--color-background-muted);
+  --color-forest-950: var(--color-background-body);
 
-  --color-ochre-50: #372c21;
-  --color-ochre-100: #efe2c4;
-  --color-ochre-200: #e2c995;
-  --color-ochre-300: #d3ac63;
-  --color-ochre-400: #c2913f;
-  --color-ochre-500: #a8742f;
-  --color-ochre-600: #8f6126;
-  --color-ochre-700: #f7c681;
-  --color-ochre-800: #ffcf8d;
-  --color-ochre-900: #452f18;
+  --color-ochre-50: var(--color-background-yellow);
+  --color-ochre-100: var(--color-background-yellow);
+  --color-ochre-200: var(--color-border-warning);
+  --color-ochre-300: var(--color-border-warning);
+  --color-ochre-400: var(--color-icon-warning);
+  --color-ochre-500: var(--color-icon-warning);
+  --color-ochre-600: var(--color-text-warning);
+  --color-ochre-700: var(--color-text-warning);
+  --color-ochre-800: var(--color-text-warning);
+  --color-ochre-900: var(--color-background-yellow);
 
-  --color-clay: #f49575;
-  --color-rust: #ffb095;
-
-  --shadow-card: 0 1px 0 rgba(28, 36, 29, 0.04), 0 6px 20px -12px rgba(28, 36, 29, 0.25);
+  --color-clay: var(--color-text-error);
+  --color-rust: var(--color-text-error);
 }
 
 @layer base {
-  html {
-    color-scheme: dark;
-  }
-
   body {
     @apply bg-paper text-ink antialiased;
-    background-image:
-      radial-gradient(1200px 600px at 100% -10%, rgba(168, 116, 47, 0.06), transparent 60%),
-      radial-gradient(900px 500px at -10% 110%, rgba(38, 61, 41, 0.05), transparent 60%);
-    background-attachment: fixed;
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.01em;
-  }
-
-  ::selection {
-    background: #e2c995;
-    color: #1c241d;
   }
 
   a {
@@ -74,100 +64,35 @@
 }
 
 @layer components {
+  /* Small uppercase label used across pages; Astryx "supporting" type. */
   .eyebrow {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-ink-faint;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
   }
 
+  /* Legacy surface class for the few hand-built panels; matches Astryx Card. */
   .card {
-    /*
-     * From Uiverse.io by dylanharriscameron - https://uiverse.io/dylanharriscameron/stupid-mole-90
-     * MIT License, Copyright (c) dylanharriscameron (Dylan)
-     *
-     * The source's fixed 200x250 card and 150px red blob are expressed as
-     * percentages so the drifting glow scales to fluid app cards. The blob
-     * colour follows the brand via --ss-card-glow. Panel, outline, blur,
-     * radius and the 5s four-corner path keep the source values.
-     */
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: 5px;
-    border-radius: 14px;
-    box-shadow: 0 22px 50px -32px rgba(28, 36, 29, 0.55);
-  }
-
-  .card::before {
-    content: "";
-    position: absolute;
-    z-index: 0;
-    top: 50%;
-    left: 50%;
-    width: 70%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background-color: var(--color-line);
-    opacity: 1;
-    filter: blur(12px);
-    pointer-events: none;
-    animation: none;
-  }
-
-  .card::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    inset: 5px;
-    border-radius: 10px;
-    background: var(--color-panel);
-    backdrop-filter: blur(24px);
-    outline: 1px solid var(--color-line);
-    pointer-events: none;
-  }
-
-  .card > * {
-    position: relative;
-    z-index: 2;
-  }
-
-  @keyframes ss-card-blob {
-    0% {
-      transform: translate(-100%, -100%) translate3d(0, 0, 0);
-    }
-    25% {
-      transform: translate(-100%, -100%) translate3d(100%, 0, 0);
-    }
-    50% {
-      transform: translate(-100%, -100%) translate3d(100%, 100%, 0);
-    }
-    75% {
-      transform: translate(-100%, -100%) translate3d(0, 100%, 0);
-    }
-    100% {
-      transform: translate(-100%, -100%) translate3d(0, 0, 0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .card::before {
-      animation: none;
-    }
-  }
-
-  .rule {
-    @apply border-line;
+    border-radius: var(--radius-container);
+    background: var(--color-background-card);
+    border: 1px solid var(--color-border);
   }
 
   .prose-playbook {
     @apply text-[15px] leading-7 text-ink-soft;
   }
   .prose-playbook h1 {
-    @apply mb-3 mt-8 font-display text-2xl text-ink first:mt-0;
+    @apply mb-3 mt-8 font-display text-2xl font-semibold text-ink first:mt-0;
   }
   .prose-playbook h2 {
-    @apply mb-2 mt-7 font-display text-xl text-ink;
+    @apply mb-2 mt-7 font-display text-xl font-semibold text-ink;
   }
   .prose-playbook h3 {
-    @apply mb-2 mt-5 font-display text-lg text-ink;
+    @apply mb-2 mt-5 font-display text-lg font-semibold text-ink;
   }
   .prose-playbook p {
     @apply my-3;
@@ -185,7 +110,7 @@
     @apply my-4 w-full border-collapse text-sm;
   }
   .prose-playbook th {
-    @apply border-b border-line-strong px-3 py-2 text-left font-mono text-[11px] uppercase tracking-wider text-ink-faint;
+    @apply border-b border-line-strong px-3 py-2 text-left text-xs font-medium text-ink-faint;
   }
   .prose-playbook td {
     @apply border-b border-line px-3 py-2 align-top;
@@ -196,41 +121,92 @@
   .prose-playbook blockquote {
     @apply my-4 border-l-2 border-ochre-300 pl-4 italic text-ink-soft;
   }
+}
 
-  /*
-   * From Uiverse.io by AatreyuShau - https://uiverse.io/AatreyuShau/breezy-turkey-82
-   * MIT License, Copyright (c) AatreyuShau (Rusty)
-   *
-   * Universal backdrop. The two layers keep the source values (opacity, colour,
-   * lighting); the wrapper only scales overall strength so text keeps contrast
-   * on the parchment surface. Tune with --ss-terrain-strength on .ss-terrain.
-   */
-  .ss-terrain {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: var(--ss-terrain-strength, 0.09);
+/*
+ * Native form controls and link-buttons, styled from Astryx tokens so they
+ * match Astryx TextInput/Selector/Button. Pages keep native <form> elements
+ * because server actions read FormData.
+ */
+@layer components {
+  .ui-control {
+    width: 100%;
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius-element);
+    background: var(--color-background-surface);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    padding: 0.5rem 0.75rem;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .ui-control::placeholder {
+    color: var(--color-text-secondary);
+  }
+  .ui-control:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+  textarea.ui-control {
+    min-height: 5rem;
+    resize: vertical;
+    line-height: 1.5;
   }
 
-  .ss-terrain__island {
-    position: absolute;
-    opacity: 0.65;
-    width: 100%;
-    height: 100%;
-    transform: scale(1);
-    background: rgb(52, 65, 73);
-    filter: url(#ss-terrain-octave-1) brightness(20) contrast(1);
+  .ui-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
   }
 
-  .ss-terrain__veil {
-    position: absolute;
-    opacity: 0.5;
-    width: 100%;
-    height: 100%;
-    transform: scale(1);
-    background: rgb(52, 65, 73);
-    filter: url(#ss-terrain-octave-2) brightness(20) contrast(1);
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-element);
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .ui-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .ui-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .ui-btn-primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  .ui-btn-primary:hover {
+    background: color-mix(in srgb, var(--color-accent) 88%, black);
+  }
+  .ui-btn-secondary {
+    background: var(--color-background-surface);
+    border-color: var(--color-border-control);
+    color: var(--color-text-primary);
+  }
+  .ui-btn-secondary:hover {
+    background: var(--color-background-muted);
+  }
+  .ui-btn-danger {
+    background: transparent;
+    border-color: var(--color-border-error);
+    color: var(--color-text-error);
+  }
+  .ui-btn-danger:hover {
+    background: color-mix(in srgb, var(--color-text-error) 10%, transparent);
   }
 }

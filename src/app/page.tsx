@@ -4,7 +4,7 @@ import { getCommandSnapshot } from "@/features/command/command.service";
 import { runSampleAction } from "@/features/command/command.actions";
 import { STAGE_LABELS, STAGE_ORDER, type Stage } from "@/types/domain";
 import { formatDateTime, formatMoneyCompact } from "@/lib/utils";
-import { Card, EmptyState, Meter, Notice, PageHeader, StageChip, Stat, Table, Td, Th } from "@/components/ui/primitives";
+import { Card, EmptyState, Meter, Notice, PageHeader, StageChip, Stat, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { SubmitButton, buttonClass } from "@/components/ui/form";
 import { readParam, type SearchParams } from "@/lib/action-result";
 
@@ -155,25 +155,25 @@ export default async function CommandPage({ searchParams }: { searchParams: Sear
             <EmptyState title="No tasks due this week" description="Screening, scoring, underwriting and handoff tasks land here with an owner and a date." />
           ) : (
             <Table>
-              <thead>
-                <tr>
+              <THead>
+                <Tr>
                   <Th>Task</Th>
                   <Th>Owner</Th>
                   <Th>Due</Th>
-                </tr>
-              </thead>
-              <tbody>
+                </Tr>
+              </THead>
+              <TBody>
                 {snapshot.dueSoonTasks.map((task) => (
-                  <tr key={task.taskId}>
+                  <Tr key={task.taskId}>
                     <Td>
                       <div className="font-medium">{task.title}</div>
                       <div className="font-mono text-[10px] uppercase tracking-wider text-ink-faint">{task.taskId}</div>
                     </Td>
                     <Td className="text-xs text-ink-soft">{task.owner}</Td>
                     <Td className="whitespace-nowrap text-xs">{task.dueDate ? formatDateTime(task.dueDate) : "—"}</Td>
-                  </tr>
+                  </Tr>
                 ))}
-              </tbody>
+              </TBody>
             </Table>
           )}
         </Card>

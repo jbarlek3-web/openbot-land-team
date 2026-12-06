@@ -1,0 +1,8 @@
+/*
+ * Cascade-layer order for Astryx + Tailwind v4. This must be the first
+ * stylesheet the page loads (imported first in layout.tsx): Next hoists CSS
+ * @imports above inline rules, so the order cannot live in globals.css.
+ * Astryx reset < Tailwind preflight < Astryx components < Astryx theme <
+ * app components < Tailwind utilities.
+ */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;

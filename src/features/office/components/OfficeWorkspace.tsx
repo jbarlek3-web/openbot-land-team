@@ -1,9 +1,30 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { OFFICE_GREETING_AUDIO, type OfficeActivityItem, type OfficeAgent } from "@/features/office/office.config";
-import { OFFICE_STATUS_STYLE, OFFICE_STATUSES, type OfficeStatus } from "@/features/office/office.status";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { VStack } from "@astryxdesign/core/VStack";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import {
+  OFFICE_GREETING_AUDIO,
+  type OfficeActivityItem,
+  type OfficeAgent,
+} from "@/features/office/office.config";
+import {
+  OFFICE_STATUS_STYLE,
+  OFFICE_STATUSES,
+  type OfficeStatus,
+} from "@/features/office/office.status";
 import { OfficeScene } from "./OfficeScene";
 
 interface OfficeWorkspaceProps {
@@ -13,10 +34,21 @@ interface OfficeWorkspaceProps {
 }
 
 function StatusDot({ status }: { status: OfficeStatus }) {
-  return <span aria-hidden className="inline-block size-2.5 shrink-0 rounded-full" style={{ backgroundColor: OFFICE_STATUS_STYLE[status].css }} />;
+  return (
+    <span
+      aria-hidden
+      className="inline-block size-2.5 shrink-0 rounded-full"
+      style={{ backgroundColor: OFFICE_STATUS_STYLE[status].css }}
+    />
+  );
 }
 
-const timeFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+const timeFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
 
 /**
  * The office page: live 3D scene, the 22-agent roster with live status, and
@@ -24,7 +56,11 @@ const timeFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "nume
  * selection is mirrored to ?agent=<slug> so it can be shared or bookmarked.
  * Nothing here sends messages or changes data.
  */
-export function OfficeWorkspace({ agents, activity, initialSelected }: OfficeWorkspaceProps) {
+export function OfficeWorkspace({
+  agents,
+  activity,
+  initialSelected,
+}: OfficeWorkspaceProps) {
   const [selected, setSelected] = useState<number | null>(initialSelected);
   const [query, setQuery] = useState("");
   const [paused, setPaused] = useState(false);
@@ -32,16 +68,25 @@ export function OfficeWorkspace({ agents, activity, initialSelected }: OfficeWor
 
   // Respect reduced-motion: start paused (the operator can still resume).
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      setPaused(true);
   }, []);
 
-  const byNumber = useMemo(() => new Map(agents.map((agent) => [agent.number, agent])), [agents]);
+  const byNumber = useMemo(
+    () => new Map(agents.map((agent) => [agent.number, agent])),
+    [agents],
+  );
   const statuses = useMemo(
-    () => Object.fromEntries(agents.map((agent) => [agent.number, agent.status])) as Record<number, OfficeStatus>,
+    () =>
+      Object.fromEntries(
+        agents.map((agent) => [agent.number, agent.status]),
+      ) as Record<number, OfficeStatus>,
     [agents],
   );
   const counts = useMemo(() => {
-    const result = Object.fromEntries(OFFICE_STATUSES.map((status) => [status, 0])) as Record<OfficeStatus, number>;
+    const result = Object.fromEntries(
+      OFFICE_STATUSES.map((status) => [status, 0]),
+    ) as Record<OfficeStatus, number>;
     for (const agent of agents) result[agent.status] += 1;
     return result;
   }, [agents]);
@@ -59,11 +104,17 @@ export function OfficeWorkspace({ agents, activity, initialSelected }: OfficeWor
     const q = query.trim().toLowerCase();
     if (!q) return agents;
     return agents.filter(
-      (agent) => agent.name.toLowerCase().includes(q) || agent.division.toLowerCase().includes(q) || String(agent.number) === q,
+      (agent) =>
+        agent.name.toLowerCase().includes(q) ||
+        agent.division.toLowerCase().includes(q) ||
+        String(agent.number) === q,
     );
   }, [agents, query]);
 
-  const handleSelect = useCallback((agentNumber: number | null) => setSelected(agentNumber), []);
+  const handleSelect = useCallback(
+    (agentNumber: number | null) => setSelected(agentNumber),
+    [],
+  );
 
   const onRosterKey = (event: KeyboardEvent<HTMLUListElement>) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -71,10 +122,14 @@ export function OfficeWorkspace({ agents, activity, initialSelected }: OfficeWor
     if (filtered.length === 0) return;
     const index = filtered.findIndex((agent) => agent.number === selected);
     const step = event.key === "ArrowDown" ? 1 : -1;
-    const next = filtered[(index + step + filtered.length) % filtered.length] ?? filtered[0];
+    const next =
+      filtered[(index + step + filtered.length) % filtered.length] ??
+      filtered[0];
     if (!next) return;
     setSelected(next.number);
-    event.currentTarget.querySelector<HTMLButtonElement>(`[data-agent="${next.number}"]`)?.focus();
+    event.currentTarget
+      .querySelector<HTMLButtonElement>(`[data-agent="${next.number}"]`)
+      ?.focus();
   };
 
   const playGreeting = () => {
@@ -88,16 +143,27 @@ export function OfficeWorkspace({ agents, activity, initialSelected }: OfficeWor
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
         <div className="h-[62vh] min-h-[360px] lg:h-[72vh]">
-          <OfficeScene selected={selected} onSelect={handleSelect} paused={paused} statuses={statuses} />
+          <OfficeScene
+            selected={selected}
+            onSelect={handleSelect}
+            paused={paused}
+            statuses={statuses}
+          />
         </div>
 
         <aside className="flex min-h-0 flex-col gap-3 lg:h-[72vh]">
-          <div className="card p-4" aria-live="polite">
+          <Card padding={4} aria-live="polite">
             {current ? (
               <div>
-                <div className="eyebrow">Agent {current.number}</div>
-                <div className="mt-1 font-display text-lg leading-tight text-ink">{current.name}</div>
-                <div className="mt-1 text-xs text-ink-soft">{current.division}</div>
+                <Text type="supporting" color="secondary">
+                  Agent {current.number}
+                </Text>
+                <Heading level={4} accessibilityLevel={2}>
+                  {current.name}
+                </Heading>
+                <Text type="supporting" color="secondary" display="block">
+                  {current.division}
+                </Text>
                 <div className="mt-2 flex items-center gap-2 text-xs text-ink">
                   <StatusDot status={current.status} />
                   {OFFICE_STATUS_STYLE[current.status].label}
@@ -111,7 +177,9 @@ export function OfficeWorkspace({ agents, activity, initialSelected }: OfficeWor
                     <dt>Tasks</dt>
                     <dd className="text-ink">
                       {current.openTasks + current.blockedTasks}
-                      {current.blockedTasks ? ` (${current.blockedTasks} blocked)` : ""}
+                      {current.blockedTasks
+                        ? ` (${current.blockedTasks} blocked)`
+                        : ""}
                     </dd>
                   </div>
                   <div>
@@ -119,125 +187,178 @@ export function OfficeWorkspace({ agents, activity, initialSelected }: OfficeWor
                     <dd className="text-ink">{current.pendingApprovals}</dd>
                   </div>
                 </dl>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Link href={`/agents/${current.slug}`} className="rounded-md bg-forest-800 px-3 py-1.5 text-xs text-paper hover:bg-forest-700">
-                    Open agent
-                  </Link>
+                <HStack gap={2} wrap="wrap" paddingBlockStart={3}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    label="Open agent"
+                    href={`/agents/${current.slug}`}
+                  />
                   {current.pendingApprovals ? (
-                    <Link href="/approvals" className="rounded-md border border-ochre-300 px-3 py-1.5 text-xs text-ochre-700 hover:bg-panel">
-                      Review approvals
-                    </Link>
+                    <Button
+                      size="sm"
+                      label="Review approvals"
+                      href="/approvals"
+                    />
                   ) : null}
-                  <button type="button" className="rounded-md border border-line px-3 py-1.5 text-xs text-ink-soft hover:bg-panel" onClick={() => setSelected(null)}>
-                    Clear
-                  </button>
-                </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    label="Clear"
+                    onClick={() => setSelected(null)}
+                  />
+                </HStack>
               </div>
             ) : (
-              <p className="text-sm text-ink-soft">Tap a robot in the office or pick one from the roster.</p>
+              <Text color="secondary">
+                Tap a robot in the office or pick one from the roster.
+              </Text>
             )}
-          </div>
+          </Card>
 
-          <div className="flex gap-2">
-            <button type="button" className="flex-1 rounded-md border border-line px-3 py-1.5 text-xs text-ink-soft hover:bg-panel" onClick={playGreeting}>
-              Welcome · Agent 22
-            </button>
-            <button
-              type="button"
-              className="rounded-md border border-line px-3 py-1.5 text-xs text-ink-soft hover:bg-panel"
+          <HStack gap={2}>
+            <Button
+              size="sm"
+              label="Welcome · Agent 22"
+              onClick={playGreeting}
+            />
+            <Button
+              size="sm"
+              label={paused ? "Resume" : "Pause"}
               aria-pressed={paused}
               onClick={() => setPaused((value) => !value)}
-            >
-              {paused ? "Resume" : "Pause"}
-            </button>
+            />
             {/* No autoplay: browsers block it, and the operator chooses when to hear it. */}
             <audio ref={audioRef} src={OFFICE_GREETING_AUDIO} preload="none" />
-          </div>
+          </HStack>
 
-          <div className="card flex min-h-0 flex-1 flex-col p-3">
-            <label className="sr-only" htmlFor="office-roster-search">
-              Search agents
-            </label>
-            <input
-              id="office-roster-search"
+          <Card padding={3} className="flex min-h-0 flex-1 flex-col gap-2">
+            <TextInput
               type="search"
+              label="Search agents"
+              isLabelHidden
+              size="sm"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(value) => setQuery(value)}
               placeholder="Search 22 agents"
-              className="mb-2 w-full rounded-md border border-line bg-paper px-2.5 py-1.5 text-sm text-ink placeholder:text-ink-faint"
             />
-            <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto" aria-label="Agent roster (arrow keys move selection)" onKeyDown={onRosterKey}>
+            <ul
+              className="min-h-0 flex-1 space-y-0.5 overflow-y-auto"
+              aria-label="Agent roster (arrow keys move selection)"
+              onKeyDown={onRosterKey}
+            >
               {filtered.map((agent) => (
                 <li key={agent.number}>
                   <button
                     type="button"
                     data-agent={agent.number}
                     onClick={() => setSelected(agent.number)}
-                    aria-current={agent.number === selected ? "true" : undefined}
+                    aria-current={
+                      agent.number === selected ? "true" : undefined
+                    }
                     title={OFFICE_STATUS_STYLE[agent.status].label}
                     className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] ${
-                      agent.number === selected ? "bg-forest-800 text-paper" : "text-ink-soft hover:bg-panel"
+                      agent.number === selected
+                        ? "bg-parchment font-medium text-ink"
+                        : "text-ink-soft hover:bg-parchment"
                     }`}
                   >
                     <StatusDot status={agent.status} />
-                    <span className={`w-6 shrink-0 font-mono text-[11px] ${agent.number === selected ? "" : "text-ink-faint"}`}>
+                    <span className="w-6 shrink-0 font-mono text-[11px] text-ink-faint">
                       {String(agent.number).padStart(2, "0")}
                     </span>
-                    <span className="min-w-0 flex-1 truncate">{agent.name}</span>
-                    {agent.queueCount ? <span className="font-mono text-[10px] text-ochre-700">{agent.queueCount}</span> : null}
+                    <span className="min-w-0 flex-1 truncate">
+                      {agent.name}
+                    </span>
+                    {agent.queueCount ? (
+                      <span className="font-mono text-[11px] text-ink-faint">
+                        {agent.queueCount}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               ))}
-              {filtered.length === 0 ? <li className="px-2 py-1.5 text-xs text-ink-faint">No agent matches “{query}”.</li> : null}
+              {filtered.length === 0 ? (
+                <li className="px-2 py-1.5 text-xs text-ink-faint">
+                  No agent matches “{query}”.
+                </li>
+              ) : null}
             </ul>
-          </div>
+          </Card>
         </aside>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
-        <section className="card p-4" aria-label="Recent activity">
-          <div className="eyebrow mb-2">Recent activity</div>
-          {activity.length === 0 ? (
-            <p className="text-sm text-ink-faint">No activity yet.</p>
-          ) : (
-            <ul className="max-h-64 space-y-1 overflow-y-auto">
-              {activity.map((item) => {
-                const agent = item.agentNumber ? byNumber.get(item.agentNumber) : undefined;
-                return (
-                  <li key={item.id} className="flex gap-3 text-[13px]">
-                    <time className="w-28 shrink-0 font-mono text-[11px] text-ink-faint" dateTime={item.at}>
-                      {timeFormat.format(new Date(item.at))}
-                    </time>
-                    {agent ? (
-                      <button type="button" className="shrink-0 text-forest-300 hover:underline" onClick={() => setSelected(agent.number)}>
-                        {agent.name}
-                      </button>
-                    ) : (
-                      <span className="shrink-0 text-ink-faint">{item.actor}</span>
-                    )}
-                    <span className={`min-w-0 flex-1 truncate ${item.result === "refused" || item.result === "failed" ? "text-[#e0605a]" : "text-ink-soft"}`}>
-                      {item.summary}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+        <Card padding={4} aria-label="Recent activity">
+          <VStack gap={2}>
+            <Heading level={4} accessibilityLevel={2}>
+              Recent activity
+            </Heading>
+            {activity.length === 0 ? (
+              <Text color="secondary">No activity yet.</Text>
+            ) : (
+              <ul className="max-h-64 space-y-1 overflow-y-auto">
+                {activity.map((item) => {
+                  const agent = item.agentNumber
+                    ? byNumber.get(item.agentNumber)
+                    : undefined;
+                  return (
+                    <li key={item.id} className="flex gap-3 text-[13px]">
+                      <time
+                        className="w-28 shrink-0 font-mono text-[11px] text-ink-faint"
+                        dateTime={item.at}
+                      >
+                        {timeFormat.format(new Date(item.at))}
+                      </time>
+                      {agent ? (
+                        <button
+                          type="button"
+                          className="shrink-0 text-forest-700 hover:underline"
+                          onClick={() => setSelected(agent.number)}
+                        >
+                          {agent.name}
+                        </button>
+                      ) : (
+                        <span className="shrink-0 text-ink-faint">
+                          {item.actor}
+                        </span>
+                      )}
+                      <span
+                        className={`min-w-0 flex-1 truncate ${item.result === "refused" || item.result === "failed" ? "text-rust" : "text-ink-soft"}`}
+                      >
+                        {item.summary}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </VStack>
+        </Card>
 
-        <section className="card p-4" aria-label="Status legend">
-          <div className="eyebrow mb-2">Status</div>
-          <ul className="space-y-1.5 text-[13px] text-ink-soft">
-            {OFFICE_STATUSES.map((status) => (
-              <li key={status} className="flex items-center gap-2">
-                <StatusDot status={status} />
-                <span className="flex-1">{OFFICE_STATUS_STYLE[status].label}</span>
-                <span className="font-mono text-[11px] text-ink-faint">{counts[status]}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[11px] leading-4 text-ink-faint">Gold markers float over robots with an approval waiting on you.</p>
-        </section>
+        <Card padding={4} aria-label="Status legend">
+          <VStack gap={2}>
+            <Heading level={4} accessibilityLevel={2}>
+              Status
+            </Heading>
+            <ul className="space-y-1.5 text-[13px] text-ink-soft">
+              {OFFICE_STATUSES.map((status) => (
+                <li key={status} className="flex items-center gap-2">
+                  <StatusDot status={status} />
+                  <span className="flex-1">
+                    {OFFICE_STATUS_STYLE[status].label}
+                  </span>
+                  <span className="font-mono text-[11px] text-ink-faint">
+                    {counts[status]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Text type="supporting" color="secondary">
+              Gold markers float over robots with an approval waiting on you.
+            </Text>
+          </VStack>
+        </Card>
       </div>
     </div>
   );

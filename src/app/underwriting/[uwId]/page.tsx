@@ -12,18 +12,7 @@ import {
 import { MODEL_NAME, PRODUCT_LABELS, runSensitivity, type UnderwritingInputs } from "@/features/underwriting/underwriting";
 import { TRACK_LABELS, type Track } from "@/types/domain";
 import { formatDate, formatMoney, formatPct } from "@/lib/utils";
-import {
-  ApprovalStatusChip,
-  Card,
-  Chip,
-  EvidenceChip,
-  KeyValue,
-  Notice,
-  PageHeader,
-  Table,
-  Td,
-  Th,
-} from "@/components/ui/primitives";
+import { ApprovalStatusChip, Card, Chip, EvidenceChip, KeyValue, Notice, PageHeader, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import {
   Field,
   FormGrid,
@@ -123,7 +112,7 @@ export default async function UnderwritingDetailPage({
         <div className="space-y-5">
           <Card eyebrow="Result" title="Residual build-up">
             <Table>
-              <tbody>
+              <TBody>
                 <Row label="Gross home revenue" value={formatMoney(outputs.grossRevenue)} />
                 <Row label="Finished-lot value" value={formatMoney(outputs.finishedLotValue)} note={`${formatMoney(outputs.finishedLotValuePerLot)} per lot`} />
                 <Row label="Hard costs" value={`(${formatMoney(outputs.hardTotal)})`} />
@@ -134,7 +123,7 @@ export default async function UnderwritingDetailPage({
                 <Row label="Maximum raw-land offer" value={formatMoney(outputs.maxRawLandOffer)} strong />
                 <Row label="Per lot" value={formatMoney(outputs.maxRawLandOfferPerLot)} />
                 <Row label="Finished-lot margin" value={formatPct(outputs.finishedLotMarginPct)} />
-              </tbody>
+              </TBody>
             </Table>
           </Card>
 
@@ -155,21 +144,21 @@ export default async function UnderwritingDetailPage({
 
           <Card eyebrow="Revenue" title="Product lines">
             <Table>
-              <thead>
-                <tr>
+              <THead>
+                <Tr>
                   <Th>Product</Th>
                   <Th>Lots</Th>
                   <Th>Avg price</Th>
                   <Th>Ratio</Th>
                   <Th>Finished value</Th>
                   <Th>Evidence</Th>
-                </tr>
-              </thead>
-              <tbody>
+                </Tr>
+              </THead>
+              <TBody>
                 {(inputs.products ?? []).map((product) => {
                   const result = outputs.products?.find((line) => line.productClass === product.productClass);
                   return (
-                    <tr key={product.id}>
+                    <Tr key={product.id}>
                       <Td className="text-xs">{PRODUCT_LABELS[product.productClass]}</Td>
                       <Td className="text-xs">{product.lotCount}</Td>
                       <Td className="text-xs">{formatMoney(product.avgSellingPrice)}</Td>
@@ -178,33 +167,33 @@ export default async function UnderwritingDetailPage({
                       <Td>
                         <EvidenceChip label={product.evidenceLabel} />
                       </Td>
-                    </tr>
+                    </Tr>
                   );
                 })}
-              </tbody>
+              </TBody>
             </Table>
           </Card>
 
           <Card eyebrow="Assumptions" title="Cost evidence">
             <Table>
-              <thead>
-                <tr>
+              <THead>
+                <Tr>
                   <Th>Line</Th>
                   <Th>Amount</Th>
                   <Th>Label</Th>
-                </tr>
-              </thead>
-              <tbody>
+                </Tr>
+              </THead>
+              <TBody>
                 {[...(inputs.hardCosts ?? []), ...(inputs.softCosts ?? [])].map((line) => (
-                  <tr key={line.id}>
+                  <Tr key={line.id}>
                     <Td className="text-xs">{line.label}</Td>
                     <Td className="text-xs">{formatMoney(line.amount)}</Td>
                     <Td>
                       <EvidenceChip label={line.evidenceLabel} />
                     </Td>
-                  </tr>
+                  </Tr>
                 ))}
-                <tr>
+                <Tr>
                   <Td className="text-xs">Selling costs (commission, transfer, closing, auction)</Td>
                   <Td className="text-xs">
                     {formatPct(inputs.selling?.commissionPct)} + {formatPct(inputs.selling?.transferTaxPct)} + {formatPct(inputs.selling?.closingPct)}
@@ -212,31 +201,31 @@ export default async function UnderwritingDetailPage({
                   <Td>
                     <EvidenceChip label={inputs.selling?.evidenceLabel ?? "unverified"} />
                   </Td>
-                </tr>
-              </tbody>
+                </Tr>
+              </TBody>
             </Table>
           </Card>
 
           <Card eyebrow="Stress" title="Sensitivity">
             <Table>
-              <thead>
-                <tr>
+              <THead>
+                <Tr>
                   <Th>Case</Th>
                   <Th>Change</Th>
                   <Th>Residual</Th>
                   <Th>Presentable</Th>
-                </tr>
-              </thead>
-              <tbody>
+                </Tr>
+              </THead>
+              <TBody>
                 {sensitivity.map((item) => (
-                  <tr key={item.key}>
+                  <Tr key={item.key}>
                     <Td className="text-xs font-medium">{item.label}</Td>
                     <Td className="text-xs text-ink-soft">{item.change}</Td>
                     <Td className="text-xs">{formatMoney(item.maxRawLandOffer)}</Td>
                     <Td className="text-xs">{item.presentable ? "Yes" : "No"}</Td>
-                  </tr>
+                  </Tr>
                 ))}
-              </tbody>
+              </TBody>
             </Table>
           </Card>
         </div>
@@ -401,13 +390,13 @@ export default async function UnderwritingDetailPage({
 
 function Row({ label, value, note, strong = false }: { label: string; value: string; note?: string; strong?: boolean }) {
   return (
-    <tr className={strong ? "bg-forest-50/50" : undefined}>
+    <Tr className={strong ? "bg-forest-50/50" : undefined}>
       <Td className={`text-xs ${strong ? "font-medium text-ink" : "text-ink-soft"}`}>
         {label}
         {note ? <span className="ml-1 text-[11px] text-ink-faint">{note}</span> : null}
       </Td>
       <Td className={`text-right text-xs ${strong ? "font-medium text-forest-800" : ""}`}>{value}</Td>
-    </tr>
+    </Tr>
   );
 }
 import { OpenThreadButton } from "@/features/messages/components/OpenThreadButton";

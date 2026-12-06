@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@astryxdesign/core/Button";
 import type { Object3D, Mesh, Vector3 } from "three";
 import { agentNodeName, findAgentNumber, OFFICE_CAMERA, OFFICE_LIGHTING, OFFICE_MODEL } from "@/features/office/office.config";
 import { OFFICE_STATUS_STYLE, type OfficeStatus } from "@/features/office/office.status";
@@ -151,6 +152,10 @@ export function OfficeScene({ selected, onSelect, paused, statuses }: OfficeScen
       if (disposed) return;
 
       scene.add(gltf.scene);
+      gltf.scene.traverse((object) => {
+        const light = object as Object3D & { isLight?: boolean; intensity?: number };
+        if (light.isLight && typeof light.intensity === "number") light.intensity *= OFFICE_LIGHTING.modelLightScale;
+      });
       cleanups.push(() => {
         gltf.scene.traverse((object) => {
           const mesh = object as Mesh;
@@ -365,28 +370,26 @@ export function OfficeScene({ selected, onSelect, paused, statuses }: OfficeScen
     <div className="relative h-full w-full overflow-hidden rounded-lg border border-line bg-[#0b1220]">
       <div ref={containerRef} className="absolute inset-0" />
       {state.kind === "loading" ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-forest-200" role="status" aria-live="polite">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-white/80" role="status" aria-live="polite">
           <span>Loading office… {state.percent}%</span>
-          <div className="h-1.5 w-56 overflow-hidden rounded-full bg-forest-900">
-            <div className="h-full bg-ochre-300 transition-[width]" style={{ width: `${state.percent}%` }} />
+          <div className="h-1.5 w-56 overflow-hidden rounded-full bg-white/15">
+            <div className="h-full bg-forest-500 transition-[width]" style={{ width: `${state.percent}%` }} />
           </div>
         </div>
       ) : null}
       {state.kind === "error" ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-forest-200" role="alert">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-white/80" role="alert">
           <span>{state.message}</span>
-          <button type="button" className="rounded-md border border-forest-700 px-3 py-1.5 text-ink hover:bg-forest-900" onClick={() => setAttempt((n) => n + 1)}>
-            Retry
-          </button>
+          <Button size="sm" label="Retry" onClick={() => setAttempt((n) => n + 1)} />
         </div>
       ) : null}
       {state.kind === "unsupported" ? (
-        <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-forest-200" role="alert">
+        <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-white/80" role="alert">
           This browser has WebGL turned off, so the 3D office cannot be shown. The roster beside it still works.
         </div>
       ) : null}
       {state.kind === "ready" ? (
-        <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/45 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-forest-200">
+        <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/45 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white/80">
           Drag to orbit · scroll to zoom · tap a robot
         </div>
       ) : null}

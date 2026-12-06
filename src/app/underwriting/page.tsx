@@ -4,7 +4,7 @@ import { MODEL_NAME, MODEL_VERSION } from "@/features/underwriting/underwriting"
 import { TRACK_LABELS, type Track } from "@/types/domain";
 import { formatDate, formatMoney } from "@/lib/utils";
 import { readParam, type SearchParams } from "@/lib/action-result";
-import { Card, Chip, EmptyState, Notice, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { Card, Chip, EmptyState, Notice, PageHeader, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { buttonClass } from "@/components/ui/form";
 
 export const dynamic = "force-dynamic";
@@ -50,8 +50,8 @@ export default async function UnderwritingPage({ searchParams }: { searchParams:
       ) : (
         <Card bodyClassName="px-0 py-0">
           <Table>
-            <thead>
-              <tr>
+            <THead>
+              <Tr>
                 <Th>Packet</Th>
                 <Th>Parcel</Th>
                 <Th>Track</Th>
@@ -60,11 +60,11 @@ export default async function UnderwritingPage({ searchParams }: { searchParams:
                 <Th>Presentation</Th>
                 <Th>Approval</Th>
                 <Th>Created</Th>
-              </tr>
-            </thead>
-            <tbody>
+              </Tr>
+            </THead>
+            <TBody>
               {records.map((record) => (
-                <tr key={record.uwId} className="hover:bg-panel/50">
+                <Tr key={record.uwId}>
                   <Td>
                     <Link href={`/underwriting/${record.uwId}`} className="font-mono text-xs font-medium text-forest-800 underline decoration-forest-200">
                       {record.uwId}
@@ -88,9 +88,9 @@ export default async function UnderwritingPage({ searchParams }: { searchParams:
                   </Td>
                   <Td className="font-mono text-xs text-ink-faint">{record.approvalId ?? "—"}</Td>
                   <Td className="whitespace-nowrap text-xs text-ink-faint">{formatDate(record.createdAt)}</Td>
-                </tr>
+                </Tr>
               ))}
-            </tbody>
+            </TBody>
           </Table>
         </Card>
       )}

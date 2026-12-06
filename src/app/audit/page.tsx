@@ -1,7 +1,7 @@
 import { auditSummary, listActivity } from "@/features/audit/audit.service";
 import { formatDateTime } from "@/lib/utils";
 import { readParam, type SearchParams } from "@/lib/action-result";
-import { Card, Chip, EmptyState, Notice, PageHeader, Stat, Table, Td, Th } from "@/components/ui/primitives";
+import { Card, Chip, EmptyState, Notice, PageHeader, Stat, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { buttonClass, selectClass } from "@/components/ui/form";
 
 export const dynamic = "force-dynamic";
@@ -69,19 +69,19 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
       ) : (
         <Card bodyClassName="px-0 py-0">
           <Table>
-            <thead>
-              <tr>
+            <THead>
+              <Tr>
                 <Th>When</Th>
                 <Th>Actor</Th>
                 <Th>Action</Th>
                 <Th>Summary</Th>
                 <Th>Gate</Th>
                 <Th>Result</Th>
-              </tr>
-            </thead>
-            <tbody>
+              </Tr>
+            </THead>
+            <TBody>
               {rows.map((row) => (
-                <tr key={row.id}>
+                <Tr key={row.id}>
                   <Td className="whitespace-nowrap text-[11px] text-ink-faint">{formatDateTime(row.at)}</Td>
                   <Td className="text-xs">{row.actor}</Td>
                   <Td className="font-mono text-[11px] text-ink-soft">{row.action}</Td>
@@ -90,9 +90,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
                   <Td>
                     <Chip tone={RESULT_TONE[row.result] ?? RESULT_TONE.info}>{row.result}</Chip>
                   </Td>
-                </tr>
+                </Tr>
               ))}
-            </tbody>
+            </TBody>
           </Table>
         </Card>
       )}

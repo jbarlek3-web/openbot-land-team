@@ -4,7 +4,7 @@ import { savePullRecordAction } from "@/features/sources/sources.actions";
 import { AGENTS } from "@/features/agents/agent.catalog";
 import { formatDate } from "@/lib/utils";
 import { readParam, type SearchParams } from "@/lib/action-result";
-import { Card, Chip, EmptyState, Notice, PageHeader, Table, Td, Th } from "@/components/ui/primitives";
+import { Card, Chip, EmptyState, Notice, PageHeader, Table, Td, Th, THead, TBody, Tr } from "@/components/ui/primitives";
 import { Field, FormGrid, SubmitButton, inputClass, selectClass, textareaClass } from "@/components/ui/form";
 
 export const dynamic = "force-dynamic";
@@ -132,17 +132,17 @@ export default async function SourcesPage({ searchParams }: { searchParams: Sear
             <EmptyState title="No pulls recorded" description="Record the dataset, publisher, retrieval date, filters, license and what still needs confirmation." />
           ) : (
             <Table>
-              <thead>
-                <tr>
+              <THead>
+                <Tr>
                   <Th>Pull</Th>
                   <Th>Dataset</Th>
                   <Th>Retrieved</Th>
                   <Th>Parcel</Th>
-                </tr>
-              </thead>
-              <tbody>
+                </Tr>
+              </THead>
+              <TBody>
                 {pulls.slice(0, 20).map((pull) => (
-                  <tr key={pull.sourceId}>
+                  <Tr key={pull.sourceId}>
                     <Td className="font-mono text-xs">{pull.sourceId}</Td>
                     <Td>
                       <div className="text-[12px]">{pull.datasetTitle}</div>
@@ -150,9 +150,9 @@ export default async function SourcesPage({ searchParams }: { searchParams: Sear
                     </Td>
                     <Td className="whitespace-nowrap text-xs">{formatDate(pull.retrievalDate)}</Td>
                     <Td className="font-mono text-[11px] text-ink-faint">{pull.parcel?.parcelKey ?? "—"}</Td>
-                  </tr>
+                  </Tr>
                 ))}
-              </tbody>
+              </TBody>
             </Table>
           )}
         </Card>

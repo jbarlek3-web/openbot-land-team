@@ -32,7 +32,10 @@ describe("security headers", () => {
   it("locks the CSP to self plus the Grok Voice endpoints", async () => {
     const csp = header(await headerMap(), "/:path*", "Content-Security-Policy");
     expect(csp).toContain("default-src 'self'");
-    expect(csp).toContain("connect-src 'self' https://api.x.ai wss://api.x.ai");
+    // blob: is same-origin only: GLTFLoader decodes the office model's embedded textures through it.
+    expect(csp).toContain("connect-src 'self' blob: https://api.x.ai wss://api.x.ai");
+    // WebAssembly for the office Meshopt decoder; JavaScript eval stays off in production.
+    expect(csp).toContain("'wasm-unsafe-eval'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).not.toContain("connect-src *");

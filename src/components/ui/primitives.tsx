@@ -1,16 +1,45 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Card as AstryxCard } from "@astryxdesign/core/Card";
+import { EmptyState as AstryxEmptyState } from "@astryxdesign/core/EmptyState";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import {
-  APPROVAL_STATUS_TONE,
-  EVIDENCE_LABEL_TEXT,
-  EVIDENCE_STYLES,
-  STAGE_LABELS,
-  STAGE_TONE,
-  type ApprovalStatus,
-  type EvidenceLabel,
-  type Stage,
-} from "@/types/domain";
+  Table as AstryxTable,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { EVIDENCE_LABEL_TEXT, STAGE_LABELS, type ApprovalStatus, type EvidenceLabel, type Stage } from "@/types/domain";
 import { cn } from "@/lib/utils";
+
+/*
+ * Shared page primitives, built on Astryx. The exported names and props are
+ * unchanged from the pre-Astryx versions so every page migrates with them.
+ */
+
+export type BadgeVariant =
+  | "neutral"
+  | "info"
+  | "success"
+  | "warning"
+  | "error"
+  | "blue"
+  | "cyan"
+  | "green"
+  | "orange"
+  | "pink"
+  | "purple"
+  | "red"
+  | "teal"
+  | "yellow";
 
 export function PageHeader({
   eyebrow,
@@ -24,16 +53,35 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0 max-w-3xl wrap-anywhere">
-        {eyebrow ? <div className="eyebrow mb-1.5">{eyebrow}</div> : null}
-        <h1 className="font-display text-[30px] leading-tight text-ink">{title}</h1>
-        {description ? <div className="mt-2 text-sm leading-6 text-ink-soft">{description}</div> : null}
-      </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
-    </div>
+    <HStack gap={4} vAlign="end" justify="between" wrap="wrap" paddingBlockEnd={6}>
+      <VStack gap={1.5} maxWidth="48rem">
+        {eyebrow ? (
+          <Text type="supporting" color="secondary">
+            {eyebrow}
+          </Text>
+        ) : null}
+        <Heading level={1}>{title}</Heading>
+        {description ? (
+          <Text type="body" color="secondary" as="div">
+            {description}
+          </Text>
+        ) : null}
+      </VStack>
+      {actions ? (
+        <HStack gap={2} wrap="wrap" vAlign="center">
+          {actions}
+        </HStack>
+      ) : null}
+    </HStack>
   );
 }
+
+const STAT_TONE: Record<"default" | "ochre" | "forest" | "clay", "default" | "yellow" | "green" | "red"> = {
+  default: "default",
+  ochre: "yellow",
+  forest: "green",
+  clay: "red",
+};
 
 export function Stat({
   label,
@@ -46,20 +94,22 @@ export function Stat({
   detail?: ReactNode;
   tone?: "default" | "ochre" | "forest" | "clay";
 }) {
-  const toneClass = {
-    default: "border-line",
-    ochre: "border-ochre-300",
-    forest: "border-forest-300",
-    clay: "border-clay/50",
-  }[tone];
-
   return (
-    <div className={cn("card border-l-2 p-4", toneClass)}>
-      <div className="eyebrow">{label}</div>
-      {/* Orbitron's zero is a slashed square that reads as a checkbox at stat size, so values use mono digits. */}
-      <div className="mt-1.5 font-mono text-[24px] font-medium leading-none tabular-nums text-ink">{value}</div>
-      {detail ? <div className="mt-2 text-xs leading-5 text-ink-faint">{detail}</div> : null}
-    </div>
+    <AstryxCard variant={STAT_TONE[tone]} padding={4}>
+      <VStack gap={1.5}>
+        <Text type="supporting" color="secondary">
+          {label}
+        </Text>
+        <Text size="2xl" weight="semibold" hasTabularNumbers>
+          {value}
+        </Text>
+        {detail ? (
+          <Text type="supporting" color="secondary" as="div">
+            {detail}
+          </Text>
+        ) : null}
+      </VStack>
+    </AstryxCard>
   );
 }
 
@@ -79,72 +129,137 @@ export function Card({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("card overflow-hidden", className)}>
+    <AstryxCard padding={0} className={cn("overflow-hidden", className)}>
       {title ? (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <div>
-            {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
-            <h2 className="font-display text-[17px] leading-snug text-ink">{title}</h2>
-          </div>
+        <HStack gap={2} justify="between" vAlign="center" wrap="wrap" paddingInline={4} paddingBlock={3} className="border-b border-line">
+          <VStack gap={0.5}>
+            {eyebrow ? (
+              <Text type="supporting" color="secondary">
+                {eyebrow}
+              </Text>
+            ) : null}
+            <Heading level={4} accessibilityLevel={2}>
+              {title}
+            </Heading>
+          </VStack>
           {action}
-        </header>
+        </HStack>
       ) : null}
       <div className={cn("px-4 py-4", bodyClassName)}>{children}</div>
-    </section>
+    </AstryxCard>
   );
 }
 
-export function Chip({ children, tone, className }: { children: ReactNode; tone?: string; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium leading-4",
-        tone ?? "border-line bg-parchment/60 text-ink-soft",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
+/** Map a legacy Tailwind tone string (or palette word) to the nearest Badge variant. */
+export function badgeVariantFromTone(tone: string | undefined): BadgeVariant {
+  const value = tone ?? "";
+  if (/forest|emerald|green|lime/.test(value)) return "success";
+  if (/ochre|amber|yellow/.test(value)) return "warning";
+  if (/clay|rust|rose|red/.test(value)) return "error";
+  if (/sky|blue|indigo/.test(value)) return "info";
+  if (/teal/.test(value)) return "teal";
+  if (/cyan/.test(value)) return "cyan";
+  if (/violet|fuchsia|purple/.test(value)) return "purple";
+  if (/orange/.test(value)) return "orange";
+  return "neutral";
 }
+
+/**
+ * Status label. `variant` is preferred; `tone` (a legacy class string) is
+ * still accepted and mapped, so existing pages keep their meaning.
+ */
+export function Chip({
+  children,
+  tone,
+  variant,
+  className,
+}: {
+  children: ReactNode;
+  tone?: string;
+  variant?: BadgeVariant;
+  className?: string;
+}) {
+  return <Badge variant={variant ?? badgeVariantFromTone(tone)} label={children} className={className} />;
+}
+
+const STAGE_VARIANT: Record<Stage, BadgeVariant> = {
+  found: "neutral",
+  screened: "info",
+  hold: "warning",
+  pass: "neutral",
+  outreach_approved: "success",
+  contacted: "success",
+  responded: "success",
+  qualified: "green",
+  underwriting: "blue",
+  presented: "purple",
+  offer_approved: "teal",
+  under_contract: "cyan",
+  feasibility: "cyan",
+  entitlement: "blue",
+  construction: "orange",
+  disposition: "pink",
+  closed: "success",
+  lost: "error",
+};
 
 export function StageChip({ stage }: { stage: string }) {
-  const tone = STAGE_TONE[stage as Stage] ?? "border-line bg-parchment text-ink-soft";
-  return <Chip tone={tone}>{STAGE_LABELS[stage as Stage] ?? stage}</Chip>;
+  return <Badge variant={STAGE_VARIANT[stage as Stage] ?? "neutral"} label={STAGE_LABELS[stage as Stage] ?? stage} />;
 }
+
+const EVIDENCE_VARIANT: Record<EvidenceLabel, BadgeVariant> = {
+  verified: "success",
+  indicated: "green",
+  inference: "yellow",
+  working_assumption: "warning",
+  reverse_engineered_estimate: "orange",
+  unverified: "pink",
+  stale: "neutral",
+  conflicting: "error",
+  missing: "neutral",
+};
 
 export function EvidenceChip({ label }: { label: string }) {
   const known = label in EVIDENCE_LABEL_TEXT;
   return (
-    <Chip tone={EVIDENCE_STYLES[label as EvidenceLabel] ?? "border-line bg-parchment text-ink-soft"}>
-      {known ? EVIDENCE_LABEL_TEXT[label as EvidenceLabel] : label}
-    </Chip>
+    <Badge
+      variant={EVIDENCE_VARIANT[label as EvidenceLabel] ?? "neutral"}
+      label={known ? EVIDENCE_LABEL_TEXT[label as EvidenceLabel] : label}
+    />
   );
 }
 
+const APPROVAL_VARIANT: Record<ApprovalStatus, BadgeVariant> = {
+  draft: "neutral",
+  pending: "warning",
+  approved: "success",
+  approved_with_conditions: "teal",
+  rejected: "error",
+  expired: "neutral",
+  superseded: "neutral",
+};
+
 export function ApprovalStatusChip({ status }: { status: string }) {
-  return (
-    <Chip tone={APPROVAL_STATUS_TONE[status as ApprovalStatus] ?? "border-line bg-parchment text-ink-soft"}>
-      {status.replaceAll("_", " ")}
-    </Chip>
-  );
+  return <Badge variant={APPROVAL_VARIANT[status as ApprovalStatus] ?? "neutral"} label={status.replaceAll("_", " ")} />;
 }
 
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
-  return (
-    <div className="rounded-lg border border-dashed border-line-strong bg-panel/40 px-6 py-10 text-center">
-      <div className="font-display text-lg text-ink">{title}</div>
-      {description ? <p className="mx-auto mt-1.5 max-w-md text-sm leading-6 text-ink-faint">{description}</p> : null}
-      {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
-    </div>
-  );
+  return <AstryxEmptyState title={title} description={description} actions={action} />;
 }
 
 export function KeyValue({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="eyebrow">{label}</dt>
-      <dd className="mt-0.5 text-sm text-ink">{value}</dd>
+      <dt>
+        <Text type="supporting" color="secondary">
+          {label}
+        </Text>
+      </dt>
+      <dd className="mt-0.5">
+        <Text type="body" as="div">
+          {value}
+        </Text>
+      </dd>
     </div>
   );
 }
@@ -152,57 +267,56 @@ export function KeyValue({ label, value }: { label: string; value: ReactNode }) 
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn("overflow-x-auto", className)}>
-      <table className="w-full border-collapse text-sm">{children}</table>
+      <AstryxTable density="balanced" hasHover>
+        {children}
+      </AstryxTable>
     </div>
   );
 }
 
+export function THead({ children }: { children: ReactNode }) {
+  return <TableHeader>{children}</TableHeader>;
+}
+
+export function TBody({ children }: { children: ReactNode }) {
+  return <TableBody>{children}</TableBody>;
+}
+
+export function Tr({ children, className }: { children: ReactNode; className?: string }) {
+  return <TableRow className={className}>{children}</TableRow>;
+}
+
 export function Th({ children, className }: { children?: ReactNode; className?: string }) {
   return (
-    <th
-      className={cn(
-        "border-b border-line-strong px-3 py-2 text-left font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint",
-        className,
-      )}
-    >
+    <TableHeaderCell scope="col" className={className}>
       {children}
-    </th>
+    </TableHeaderCell>
   );
 }
 
-export function Td({ children, className }: { children?: ReactNode; className?: string }) {
-  return <td className={cn("border-b border-line px-3 py-2.5 align-top text-[13px] text-ink", className)}>{children}</td>;
+export function Td({ children, className, colSpan }: { children?: ReactNode; className?: string; colSpan?: number }) {
+  return (
+    <TableCell className={className} colSpan={colSpan}>
+      {children}
+    </TableCell>
+  );
 }
 
 export function Notice({ ok, error }: { ok?: string; error?: string }) {
   if (!ok && !error) return null;
   return (
-    <div
-      role="status"
-      className={cn(
-        "mb-5 rounded-md border px-4 py-3 text-sm",
-        error ? "border-clay/40 bg-clay/5 text-rust" : "border-forest-300 bg-forest-50 text-forest-800",
-      )}
-    >
-      {error ?? ok}
+    <div className="mb-5" role="status">
+      <Banner status={error ? "error" : "success"} title={error ?? ok} collapsible={false} />
     </div>
   );
 }
 
 export function TextLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className="text-forest-700 underline decoration-forest-300 hover:text-forest-900">
-      {children}
-    </Link>
-  );
+  return <Link href={href}>{children}</Link>;
 }
 
+const METER_VARIANT = { forest: "success", ochre: "warning", clay: "error" } as const;
+
 export function Meter({ value, max, tone = "forest" }: { value: number; max: number; tone?: "forest" | "ochre" | "clay" }) {
-  const pct = max <= 0 ? 0 : Math.min(100, Math.round((value / max) * 100));
-  const bar = { forest: "bg-forest-600", ochre: "bg-ochre-500", clay: "bg-clay" }[tone];
-  return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-parchment">
-      <div className={cn("h-full rounded-full", bar)} style={{ width: `${pct}%` }} />
-    </div>
-  );
+  return <ProgressBar label="Progress" isLabelHidden value={Math.max(0, Math.min(value, max))} max={max > 0 ? max : 1} variant={METER_VARIANT[tone]} />;
 }

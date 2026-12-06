@@ -90,7 +90,14 @@ export interface OfficeActivityItem {
  * white interior does not blow out under ACES tone mapping.
  */
 export const OFFICE_LIGHTING = {
-  exposure: 0.82,
-  hemisphere: 0.55,
-  key: 1.1,
+  exposure: 0.8,
+  hemisphere: 0.35,
+  key: 0.7,
+  /**
+   * Multiplier for the GLB's own punctual lights. Blender exports light power
+   * in physical units that three.js reads as far too bright, which blows the
+   * white interior out. Fix at the source in Blender (see the office-web-export
+   * skill), then set this back to 1.
+   */
+  modelLightScale: 0.25,
 };
