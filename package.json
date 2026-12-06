@@ -2,7 +2,7 @@
   "name": "shadow-solutions-os",
   "version": "0.1.0",
   "private": true,
-  "description": "Shadow Solutions — independent land sourcing operating system",
+  "description": "Shadow Solutions \u2014 independent land sourcing operating system",
   "scripts": {
     "dev": "next dev -p 3010 --webpack",
     "build": "next build --webpack",
@@ -24,7 +24,8 @@
     "db:d1:migrate:remote": "wrangler d1 migrations apply land-forge --remote",
     "db:d1:seed:export": "node scripts/export-d1-seed.mjs",
     "db:d1:seed:local": "wrangler d1 execute land-forge --local --file=prisma/d1-seed.sql",
-    "db:d1:seed:remote": "wrangler d1 execute land-forge --remote --file=prisma/d1-seed.sql"
+    "db:d1:seed:remote": "wrangler d1 execute land-forge --remote --file=prisma/d1-seed.sql",
+    "decode:office": "node scripts/decode-office.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.19",
