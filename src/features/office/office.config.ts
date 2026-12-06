@@ -1,3 +1,5 @@
+import type { OfficeStatus } from "./office.status";
+
 /**
  * 3D office scene contract. The GLB is produced in Blender (see
  * docs/OFFICE-ENHANCEMENT-PLAN.md) and must keep these names:
@@ -66,4 +68,29 @@ export interface OfficeAgent {
   name: string;
   division: string;
   queueCount: number;
+  openTasks: number;
+  blockedTasks: number;
+  pendingApprovals: number;
+  status: OfficeStatus;
 }
+
+export interface OfficeActivityItem {
+  id: string;
+  /** ISO timestamp. */
+  at: string;
+  actor: string;
+  /** Robot number when the actor is one of the 22 agents. */
+  agentNumber: number | null;
+  summary: string;
+  result: string;
+}
+
+/**
+ * Lighting layered on top of the GLB's own 9 punctual lights. Kept low so the
+ * white interior does not blow out under ACES tone mapping.
+ */
+export const OFFICE_LIGHTING = {
+  exposure: 0.82,
+  hemisphere: 0.55,
+  key: 1.1,
+};

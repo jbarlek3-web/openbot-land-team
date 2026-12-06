@@ -1,32 +1,27 @@
 import { PageHeader } from "@/components/ui/primitives";
-import { agentQueueCounts, listAgents } from "@/features/agents/agents.service";
 import { OfficeWorkspace } from "@/features/office/components/OfficeWorkspace";
-import type { OfficeAgent } from "@/features/office/office.config";
-import { DIVISION_LABELS, type Division } from "@/types/domain";
+import { getOfficeSnapshot } from "@/features/office/office.service";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Office" };
 
-export default async function OfficePage() {
-  const [agents, queueCounts] = await Promise.all([listAgents(), agentQueueCounts()]);
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-  // Only plain, non-sensitive fields cross to the client component.
-  const roster: OfficeAgent[] = agents.map((agent) => ({
-    number: agent.number,
-    slug: agent.slug,
-    name: agent.name,
-    division: DIVISION_LABELS[agent.division as Division] ?? agent.division,
-    queueCount: queueCounts.get(agent.slug) ?? 0,
-  }));
+export default async function OfficePage({ searchParams }: { searchParams: SearchParams }) {
+  const [{ agents, activity }, params] = await Promise.all([getOfficeSnapshot(), searchParams]);
+
+  // ?agent=<slug> deep link (from agent pages); unknown slugs are ignored.
+  const requested = typeof params.agent === "string" ? params.agent : undefined;
+  const initialSelected = agents.find((agent) => agent.slug === requested)?.number ?? null;
 
   return (
     <div>
       <PageHeader
         eyebrow="Company"
         title="AI Agent Land Development office"
-        description="The 22 agents at work. Tap a robot to see its live queue and open its record. The office is a view only — messages, tasks and approvals still run through their own screens and gates."
+        description="The 22 agents at work, coloured by live status. Tap a robot to see its queue, tasks and pending approvals. The office is a view only — messages, tasks and approvals still run through their own screens and gates."
       />
-      <OfficeWorkspace agents={roster} />
+      <OfficeWorkspace agents={agents} activity={activity} initialSelected={initialSelected} />
     </div>
   );
 }

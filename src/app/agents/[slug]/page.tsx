@@ -27,6 +27,9 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
         actions={
           <>
             {agent.isManager ? <Chip tone="border-forest-300 bg-forest-50 text-forest-800">Single Land Acquisition Manager</Chip> : null}
+            <Link href={`/office?agent=${encodeURIComponent(agent.slug)}`} className={secondaryButtonClass}>
+              View in office
+            </Link>
             <Link href="/agents" className={secondaryButtonClass}>
               All agents
             </Link>

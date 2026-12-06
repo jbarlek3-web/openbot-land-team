@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Object3D, Mesh, Vector3 } from "three";
-import { agentNodeName, findAgentNumber, OFFICE_CAMERA, OFFICE_MODEL } from "@/features/office/office.config";
+import { agentNodeName, findAgentNumber, OFFICE_CAMERA, OFFICE_LIGHTING, OFFICE_MODEL } from "@/features/office/office.config";
+import { OFFICE_STATUS_STYLE, type OfficeStatus } from "@/features/office/office.status";
 
 type LoadState =
   | { kind: "loading"; percent: number }
@@ -14,12 +15,15 @@ interface OfficeSceneProps {
   selected: number | null;
   onSelect: (agentNumber: number | null) => void;
   paused: boolean;
+  /** Live status per robot number; drives the floor discs and approval markers. */
+  statuses: Record<number, OfficeStatus>;
 }
 
 /** Imperative handle the React layer uses to steer the running scene. */
 interface SceneControl {
   focusAgent: (agentNumber: number | null) => void;
   setPaused: (paused: boolean) => void;
+  setStatuses: (statuses: Record<number, OfficeStatus>) => void;
 }
 
 function webglAvailable(): boolean {
@@ -37,7 +41,7 @@ function webglAvailable(): boolean {
  * together and loop (the Blender export contract); robots are picked by
  * walking from the hit mesh up to its AgentNN node.
  */
-export function OfficeScene({ selected, onSelect, paused }: OfficeSceneProps) {
+export function OfficeScene({ selected, onSelect, paused, statuses }: OfficeSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const controlRef = useRef<SceneControl | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -70,9 +74,12 @@ export function OfficeScene({ selected, onSelect, paused }: OfficeSceneProps) {
       if (disposed) return;
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      // Phones and tablets get a lower pixel-ratio cap: the scene is fill-rate bound.
+      const coarse = window.matchMedia("(pointer: coarse)").matches;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = OFFICE_LIGHTING.exposure;
       renderer.domElement.className = "block h-full w-full touch-none";
       renderer.domElement.setAttribute("aria-label", "3D view of the AI Agent Land Development office");
       renderer.domElement.setAttribute("role", "img");
@@ -95,14 +102,15 @@ export function OfficeScene({ selected, onSelect, paused }: OfficeSceneProps) {
       controls.maxPolarAngle = Math.PI * 0.49;
       cleanups.push(() => controls.dispose());
 
-      scene.add(new THREE.HemisphereLight(0xdff4ff, 0x1a2438, 1.1));
-      const key = new THREE.DirectionalLight(0xffffff, 2.2);
+      // The GLB carries its own 9 punctual lights; these only lift the shadows.
+      scene.add(new THREE.HemisphereLight(0xdff4ff, 0x1a2438, OFFICE_LIGHTING.hemisphere));
+      const key = new THREE.DirectionalLight(0xffffff, OFFICE_LIGHTING.key);
       key.position.set(-8, 14, 10);
       scene.add(key);
 
       // Selection ring that follows the selected robot's root motion.
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.55, 0.7, 48),
+        new THREE.RingGeometry(0.5, 0.66, 48),
         new THREE.MeshBasicMaterial({ color: 0xf2b84b, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }),
       ) as Mesh;
       ring.rotation.x = -Math.PI / 2;
@@ -159,10 +167,52 @@ export function OfficeScene({ selected, onSelect, paused }: OfficeSceneProps) {
       });
 
       const agents = new Map<number, Object3D>();
+      const heights = new Map<number, number>();
+      const box = new THREE.Box3();
+      const size = new THREE.Vector3();
       for (let n = 1; n <= OFFICE_MODEL.agentCount; n += 1) {
         const node = gltf.scene.getObjectByName(agentNodeName(n));
-        if (node) agents.set(n, node);
+        if (!node) continue;
+        agents.set(n, node);
+        box.setFromObject(node).getSize(size);
+        heights.set(n, Number.isFinite(size.y) && size.y > 0 ? size.y : 3.5);
       }
+
+      // Status disc under every robot and an approval marker above any robot
+      // with a pending approval. Geometry is shared; one material per status.
+      const discGeometry = new THREE.CircleGeometry(0.42, 32);
+      const statusMaterials = Object.fromEntries(
+        (Object.keys(OFFICE_STATUS_STYLE) as OfficeStatus[]).map((status) => [
+          status,
+          new THREE.MeshBasicMaterial({
+            color: OFFICE_STATUS_STYLE[status].color,
+            transparent: true,
+            opacity: status === "idle" ? 0.35 : 0.7,
+            depthWrite: false,
+          }),
+        ]),
+      ) as Record<OfficeStatus, InstanceType<typeof THREE.MeshBasicMaterial>>;
+      const beaconGeometry = new THREE.OctahedronGeometry(0.22);
+      const beaconMaterial = new THREE.MeshBasicMaterial({ color: OFFICE_STATUS_STYLE.awaiting_approval.color });
+      const discs = new Map<number, Mesh>();
+      const beacons = new Map<number, Mesh>();
+      for (const n of agents.keys()) {
+        const disc = new THREE.Mesh(discGeometry, statusMaterials.idle) as Mesh;
+        disc.rotation.x = -Math.PI / 2;
+        disc.renderOrder = 1;
+        scene.add(disc);
+        discs.set(n, disc);
+        const beacon = new THREE.Mesh(beaconGeometry, beaconMaterial) as Mesh;
+        beacon.visible = false;
+        scene.add(beacon);
+        beacons.set(n, beacon);
+      }
+      cleanups.push(() => {
+        discGeometry.dispose();
+        beaconGeometry.dispose();
+        beaconMaterial.dispose();
+        for (const material of Object.values(statusMaterials)) material.dispose();
+      });
 
       const mixer = new THREE.AnimationMixer(gltf.scene);
       for (const clip of gltf.animations) {
@@ -190,6 +240,14 @@ export function OfficeScene({ selected, onSelect, paused }: OfficeSceneProps) {
         },
         setPaused(value) {
           isPaused = value;
+        },
+        setStatuses(next) {
+          for (const [n, disc] of discs) {
+            const status = next[n] ?? "idle";
+            disc.material = statusMaterials[status];
+            const beacon = beacons.get(n);
+            if (beacon) beacon.visible = status === "awaiting_approval";
+          }
         },
       };
 
@@ -245,6 +303,16 @@ export function OfficeScene({ selected, onSelect, paused }: OfficeSceneProps) {
       const frame = () => {
         const delta = Math.min(clock.getDelta(), 0.1);
         if (!isPaused) mixer.update(delta);
+        const elapsed = clock.elapsedTime;
+        for (const [n, agentNode] of agents) {
+          agentNode.getWorldPosition(worldPos);
+          discs.get(n)?.position.set(worldPos.x, worldPos.y + 0.02, worldPos.z);
+          const beacon = beacons.get(n);
+          if (beacon?.visible) {
+            beacon.position.set(worldPos.x, worldPos.y + (heights.get(n) ?? 3.5) + 0.35 + Math.sin(elapsed * 2.4 + n) * 0.08, worldPos.z);
+            beacon.rotation.y = elapsed * 1.5;
+          }
+        }
         const node = focused ? agents.get(focused) : undefined;
         if (node) {
           node.getWorldPosition(worldPos);
@@ -288,6 +356,10 @@ export function OfficeScene({ selected, onSelect, paused }: OfficeSceneProps) {
   useEffect(() => {
     controlRef.current?.setPaused(paused);
   }, [paused, state.kind]);
+
+  useEffect(() => {
+    controlRef.current?.setStatuses(statuses);
+  }, [statuses, state.kind]);
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-lg border border-line bg-[#0b1220]">
