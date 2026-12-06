@@ -5,7 +5,7 @@
   "description": "Shadow Solutions \u2014 independent land sourcing operating system",
   "scripts": {
     "dev": "next dev -p 3010 --webpack",
-    "build": "next build --webpack",
+    "build": "node scripts/decode-susquehanna.mjs && next build --webpack",
     "start": "next start -p 3010",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -17,7 +17,7 @@
     "smoke": "tsx scripts/smoke.ts",
     "openbot:export": "tsx scripts/export-openbot-pack.ts",
     "vercel-build": "node scripts/vercel-build.mjs",
-    "build:cf": "opennextjs-cloudflare build",
+    "build:cf": "node scripts/decode-susquehanna.mjs && opennextjs-cloudflare build",
     "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "db:d1:migrate:local": "wrangler d1 migrations apply land-forge --local",
@@ -25,7 +25,8 @@
     "db:d1:seed:export": "node scripts/export-d1-seed.mjs",
     "db:d1:seed:local": "wrangler d1 execute land-forge --local --file=prisma/d1-seed.sql",
     "db:d1:seed:remote": "wrangler d1 execute land-forge --remote --file=prisma/d1-seed.sql",
-    "decode:office": "node scripts/decode-office.mjs"
+    "decode:office": "node scripts/decode-office.mjs",
+    "decode:susquehanna": "node scripts/decode-susquehanna.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.19",

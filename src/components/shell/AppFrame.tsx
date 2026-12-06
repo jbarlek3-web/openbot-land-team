@@ -16,6 +16,7 @@ import {
   Upload,
   Users,
   Waypoints,
+  Waves,
 } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -48,6 +49,7 @@ const SECTIONS = [
     title: "Company",
     items: [
       { href: "/office", label: "Office", icon: Building2 },
+      { href: "/office/susquehanna", label: "Susquehanna site", icon: Waves },
       { href: "/agents", label: "Agents", icon: Users },
       { href: "/markets", label: "Markets", icon: Map },
       { href: "/sources", label: "Sources", icon: Database },

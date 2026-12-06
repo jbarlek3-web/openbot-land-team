@@ -63,6 +63,17 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
+        // The Armory walkthrough is framed same-origin by /office/susquehanna.
+        source: "/susquehanna/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+          },
+        ],
+      },
+      {
         // The service worker must not be served from a stale HTTP cache.
         source: "/sw.js",
         headers: [

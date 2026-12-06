@@ -8,3 +8,7 @@
 /assets/office/*.mp3
   Cache-Control: private, max-age=604800
   X-Content-Type-Options: nosniff
+
+/susquehanna/*
+  Cache-Control: private, max-age=604800
+  X-Content-Type-Options: nosniff
